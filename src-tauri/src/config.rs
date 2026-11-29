@@ -138,16 +138,21 @@ pub fn load(path: &Path) -> Config {
     })
 }
 
-/// Whether the file at `path` was written by a newer version of the app.
-pub fn is_from_newer_version(path: &Path) -> bool {
-    fs::read_to_string(path).is_ok_and(|text| newer_version(&text).is_some())
+/// Whether the file at `path` was written by a newer version of the app. A missing file is not;
+/// any other read error is passed on, so the file is not overwritten blind.
+pub fn is_from_newer_version(path: &Path) -> Result<bool, IpcError> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(newer_version(&text).is_some()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(IpcError::from_io(&e, path)),
+    }
 }
 
 /// Saves unless the file on disk is from a newer version: that file is never overwritten, since
 /// this build would drop the settings it cannot read. `Ok(false)` means nothing was written and
 /// the change applies to this run only.
 pub fn save_unless_newer(path: &Path, config: &Config) -> Result<bool, IpcError> {
-    if is_from_newer_version(path) {
+    if is_from_newer_version(path)? {
         return Ok(false);
     }
     save(path, config).map(|()| true)
@@ -296,7 +301,7 @@ mod tests {
         let path = dir.path().join("config.json");
         let text = r#"{"version": 2, "theme": "dark", "newThing": 3}"#;
         fs::write(&path, text).unwrap();
-        assert!(is_from_newer_version(&path));
+        assert!(is_from_newer_version(&path).unwrap());
         let config = Config {
             theme: Theme::Light,
             ..load(&path)
@@ -307,9 +312,14 @@ mod tests {
 
         // A current file, or none, is saved as usual.
         fs::write(&path, r#"{"version": 1}"#).unwrap();
-        assert!(!is_from_newer_version(&path));
+        assert!(!is_from_newer_version(&path).unwrap());
         assert!(save_unless_newer(&path, &config).unwrap());
         assert_eq!(load(&path).theme, Theme::Light);
+        // An unreadable file (here a directory) is an error, not permission to overwrite.
+        let unreadable = dir.path().join("dir.json");
+        fs::create_dir(&unreadable).unwrap();
+        assert!(save_unless_newer(&unreadable, &config).is_err());
+        assert!(unreadable.is_dir());
         let fresh = dir.path().join("new.json");
         assert!(save_unless_newer(&fresh, &config).unwrap());
     }

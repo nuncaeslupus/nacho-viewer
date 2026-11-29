@@ -82,7 +82,7 @@ describe("http images", () => {
     const [a, b] = Array.from(root.querySelectorAll("img"));
     expect(a.getAttribute("src")).toBe("https://example.com/a.png");
     const blocked = vi.fn();
-    watchUpgraded(root, blocked);
+    watchUpgraded(root, blocked, (alt) => `${alt}|blocked`);
     // Only the upgraded image is watched: an https one failing is not "insecure http".
     b.dispatchEvent(new Event("error"));
     expect(blocked).not.toHaveBeenCalled();
@@ -91,6 +91,19 @@ describe("http images", () => {
     expect(blocked).toHaveBeenCalledTimes(1);
     expect(a.hasAttribute("src")).toBe(false);
     expect(a.hasAttribute("data-http-blocked")).toBe(true);
-    expect(a.title).toContain("insecure http");
+    expect(a.title).toBe("a|blocked");
+  });
+
+  it("test_http_srcset_upgrade_is_watched", () => {
+    const root = images(
+      '<img src="https://example.com/a.png" srcset="http://example.com/b.png 2x">',
+      true,
+    );
+    const img = root.querySelector("img") as HTMLImageElement;
+    expect(img.getAttribute("srcset")).toBe("https://example.com/b.png 2x");
+    const blocked = vi.fn();
+    watchUpgraded(root, blocked, () => "t");
+    img.dispatchEvent(new Event("error"));
+    expect(blocked).toHaveBeenCalledTimes(1);
   });
 });

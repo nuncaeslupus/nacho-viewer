@@ -37,7 +37,11 @@ export const it: Locale = {
     remoteBlocked: "Le immagini remote di questo documento non sono state caricate.",
     remoteLoad: "Carica le immagini remote di questo documento",
     httpBlocked:
-      "Alcune immagini di questo documento sono state bloccate: sono disponibili solo tramite http, non sicuro.",
+      "Alcune immagini di questo documento sono state bloccate: il caricamento tramite https non è riuscito e http non è consentito.",
+    imageBlockedTitle: (alt: string) =>
+      alt
+        ? `${alt} (caricamento tramite https non riuscito)`
+        : "immagine bloccata (caricamento tramite https non riuscito)",
     reloadFailed: "Impossibile ricaricare questo file. Viene mostrata l’ultima versione.",
   },
   more: "Altro",

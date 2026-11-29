@@ -759,9 +759,13 @@ export class Shell {
         this.remoteNotice(tab, doc.path);
       }
       if (remoteImages) {
-        watchUpgraded(tab.sheet, () => {
-          if (!tab.sheet.querySelector(".http-notice")) this.httpNotice(tab);
-        });
+        watchUpgraded(
+          tab.sheet,
+          () => {
+            if (live() && !tab.sheet.querySelector(".http-notice")) this.httpNotice(tab);
+          },
+          strings.fileNotices.imageBlockedTitle,
+        );
       }
       // Back and forward return to where the user was; the fragment is for the first visit.
       const fragment = !anchor && !entry.visited ? entry.fragment : "";

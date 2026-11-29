@@ -35,7 +35,11 @@ export const id: Locale = {
     remoteBlocked: "Gambar jarak jauh di dokumen ini tidak dimuat.",
     remoteLoad: "Muat gambar jarak jauh untuk dokumen ini",
     httpBlocked:
-      "Beberapa gambar di dokumen ini diblokir: hanya tersedia melalui http yang tidak aman.",
+      "Beberapa gambar di dokumen ini diblokir: pemuatan melalui https gagal dan http tidak diizinkan.",
+    imageBlockedTitle: (alt: string) =>
+      alt
+        ? `${alt} (pemuatan melalui https gagal)`
+        : "gambar diblokir (pemuatan melalui https gagal)",
     reloadFailed: "Berkas ini tidak dapat dimuat ulang. Menampilkan versi terakhir.",
   },
   more: "Lainnya",

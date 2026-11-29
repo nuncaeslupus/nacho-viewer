@@ -51,6 +51,10 @@ export function imagePolicy(
     if (srcset !== null) {
       if (remoteImages && candidates(srcset).every(web)) {
         el.setAttribute("srcset", upgradeSrcset(docPath, srcset));
+        if (candidates(srcset).some((c) => /^http:/i.test(classifiedHref(docPath, c)))) {
+          const img = el.tagName === "IMG" ? el : el.closest("picture")?.querySelector("img");
+          img?.setAttribute(UPGRADED, "");
+        }
       } else el.removeAttribute("srcset");
     }
     const src = el.getAttribute("src");
@@ -71,22 +75,28 @@ export function imagePolicy(
 }
 
 /**
- * An image that was upgraded from http and then fails to load (the server has no https) is
+ * An image that was upgraded from http and then fails to load (the server has no https), from `src` or `srcset`, is
  * given the blocked treatment: its source is dropped, `data-http-blocked` is set and `onBlocked`
  * is called once per image. Not the remote-images-off notice: the setting is on.
  */
-export function watchUpgraded(root: ParentNode, onBlocked: () => void): void {
+export function watchUpgraded(
+  root: ParentNode,
+  onBlocked: () => void,
+  title: (alt: string) => string,
+): void {
   for (const img of root.querySelectorAll<HTMLImageElement>(`img[${UPGRADED}]`)) {
     const block = () => {
       if (img.hasAttribute("data-http-blocked")) return;
       img.removeAttribute("src");
       img.removeAttribute("srcset");
       img.setAttribute("data-http-blocked", "");
-      img.title = img.alt ? `${img.alt} (insecure http)` : "image blocked (insecure http)";
+      img.title = title(img.alt);
       onBlocked();
     };
     img.addEventListener("error", block, { once: true });
-    if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) block();
+    if (img.complete && img.naturalWidth === 0 && (img.currentSrc || img.getAttribute("src"))) {
+      block();
+    }
   }
 }
 
@@ -103,6 +113,11 @@ function upgradeSrcset(docPath: string, srcset: string): string {
       return [href, ...descriptor].join(" ");
     })
     .join(", ");
+}
+
+function classifiedHref(docPath: string, url: string): string {
+  const target = classify(docPath, url);
+  return target && "remote" in target ? target.remote : "";
 }
 
 function candidates(srcset: string): string[] {
