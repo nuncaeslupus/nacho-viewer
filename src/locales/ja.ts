@@ -34,6 +34,12 @@ export const ja: Locale = {
     deleted: "このファイルは削除されました。最後のバージョンを表示しています。",
     remoteBlocked: "この書類のリモート画像は読み込まれませんでした。",
     remoteLoad: "この書類のリモート画像を読み込む",
+    httpBlocked:
+      "この書類の一部の画像はブロックされました。https での読み込みに失敗し、http は許可されていません。",
+    imageBlockedTitle: (alt: string) =>
+      alt
+        ? `${alt} (https での読み込みに失敗)`
+        : "画像をブロックしました(https での読み込みに失敗)",
     reloadFailed: "このファイルを再読み込みできませんでした。最後のバージョンを表示しています。",
   },
   more: "その他",

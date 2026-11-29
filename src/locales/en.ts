@@ -32,6 +32,10 @@ export const en = {
     deleted: "This file was deleted. Showing the last version.",
     remoteBlocked: "Remote images in this document were not loaded.",
     remoteLoad: "Load remote images for this document",
+    httpBlocked:
+      "Some images in this document were blocked: loading them over https failed, and http is not allowed.",
+    imageBlockedTitle: (alt: string) =>
+      alt ? `${alt} (https load failed)` : "image blocked (https load failed)",
     reloadFailed: "This file could not be reloaded. Showing the last version.",
   },
   more: "More",

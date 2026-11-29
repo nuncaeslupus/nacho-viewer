@@ -35,6 +35,12 @@ export const fr: Locale = {
     deleted: "Ce fichier a été supprimé. Dernière version affichée.",
     remoteBlocked: "Les images distantes de ce document n’ont pas été chargées.",
     remoteLoad: "Charger les images distantes de ce document",
+    httpBlocked:
+      "Certaines images de ce document ont été bloquées : le chargement en https a échoué et http n'est pas autorisé.",
+    imageBlockedTitle: (alt: string) =>
+      alt
+        ? `${alt} (échec du chargement en https)`
+        : "image bloquée (échec du chargement en https)",
     reloadFailed: "Ce fichier n’a pas pu être rechargé. Dernière version affichée.",
   },
   more: "Plus",
