@@ -1,6 +1,6 @@
 import logo from "../../assets/icon.svg?url";
 import { renderDocument } from "../render/document";
-import { blockRemoteImages, imagePolicy } from "../render/enhance/images";
+import { blockRemoteImages, imagePolicy, watchUpgraded } from "../render/enhance/images";
 import { inlineSvgs } from "../render/enhance/svg";
 import { LANGUAGE_KEY, language, resolveLanguage, strings } from "../strings";
 import { applyUserCss } from "../themes/user-css";
@@ -452,6 +452,15 @@ export class Shell {
       if (!remoteImages && tab.sheet.querySelector("img[data-remote-src]")) {
         this.remoteNotice(tab, doc.path);
       }
+      if (remoteImages) {
+        watchUpgraded(
+          tab.sheet,
+          () => {
+            if (live() && !tab.sheet.querySelector(".http-notice")) this.httpNotice(tab);
+          },
+          strings.fileNotices.imageBlockedTitle,
+        );
+      }
       // Back and forward return to where the user was; the fragment is for the first visit.
       const fragment = !anchor && !entry.visited ? entry.fragment : "";
       const place = anchor ?? (fragment ? undefined : entry.anchor);
@@ -569,6 +578,13 @@ export class Shell {
     const load = h("button", "remote-load", strings.fileNotices.remoteLoad);
     load.addEventListener("click", () => this.allowRemoteImages(path));
     notice.append(" ", load);
+    tab.sheet.prepend(notice);
+  }
+
+  /** Tells the reader an image served over plain http would not load even upgraded to https. */
+  private httpNotice(tab: Tab): void {
+    const notice = h("p", "file-notice http-notice", strings.fileNotices.httpBlocked);
+    notice.setAttribute("role", "status");
     tab.sheet.prepend(notice);
   }
 

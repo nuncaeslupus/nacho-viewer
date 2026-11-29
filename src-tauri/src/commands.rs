@@ -29,6 +29,9 @@ pub struct AppState {
     /// The last PDF saved, so the next Export starts in its folder.
     last_export: Mutex<Option<PathBuf>>,
     config_dir: PathBuf,
+    /// Settings changed while the config file is from a newer version: kept for this run only,
+    /// since that file is never overwritten.
+    session_config: Mutex<Option<Config>>,
 }
 
 /// Payload of the `open-files` event.
@@ -62,6 +65,7 @@ impl AppState {
             export_path: Mutex::new(None),
             last_export: Mutex::new(None),
             config_dir,
+            session_config: Mutex::new(None),
         })
     }
 
@@ -280,6 +284,7 @@ pub async fn preview_pdf<R: Runtime>(
         .ok_or_else(|| io(format!("{name} is not a file name")))?;
     // One PDF per document name stays in the cache until the next launch (`clear_previews`).
     let dir = app.path().app_cache_dir().map_err(|e| io(e.to_string()))?;
+    let dir = preview_dir(&dir);
     std::fs::create_dir_all(&dir).map_err(|e| io(e.to_string()))?;
     let path = export::with_pdf_extension(dir.join(file));
     let window = app
@@ -289,6 +294,12 @@ pub async fn preview_pdf<R: Runtime>(
     app.opener()
         .open_path(path.to_string_lossy(), None::<&str>)
         .map_err(|e| io(e.to_string()))
+}
+
+/// The folder previews live in, apart from anything else the cache folder holds, so
+/// `clear_previews` can only reach previews.
+pub fn preview_dir(cache: &Path) -> PathBuf {
+    cache.join("previews")
 }
 
 /// Removes the previews a past run left in the cache folder: only top-level `.pdf` files, so
@@ -439,6 +450,9 @@ pub fn unwatch(path: String, state: State<'_, AppState>) {
 
 #[tauri::command]
 pub fn get_config(state: State<'_, AppState>) -> Config {
+    if let Some(config) = lock(&state.session_config).clone() {
+        return config;
+    }
     config::load(&state.config_path())
 }
 
@@ -450,7 +464,13 @@ pub fn set_config(mut config: Config, state: State<'_, AppState>) -> Result<(), 
         .recent_files
         .retain(|p| scope.is_opened(Path::new(p)));
     drop(scope);
-    config::save(&state.config_path(), &config.normalized())
+    let config = config.normalized();
+    if config::save_unless_newer(&state.config_path(), &config)? {
+        *lock(&state.session_config) = None;
+    } else {
+        *lock(&state.session_config) = Some(config);
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -499,6 +519,19 @@ mod tests {
         assert!(!d.join("a.pdf").exists() && !d.join("B.PDF").exists());
         assert!(d.join("keep.txt").exists() && d.join("sub/c.pdf").exists());
         clear_previews(&d.join("missing"));
+    }
+
+    #[test]
+    fn test_previews_live_in_their_own_folder() {
+        let cache = tempfile::tempdir().unwrap();
+        let c = cache.path();
+        let previews = preview_dir(c);
+        std::fs::create_dir_all(&previews).unwrap();
+        std::fs::write(previews.join("doc.pdf"), "x").unwrap();
+        std::fs::write(c.join("other.dat"), "x").unwrap();
+        clear_previews(&previews);
+        assert!(!previews.join("doc.pdf").exists());
+        assert!(c.join("other.dat").exists());
     }
 
     #[test]

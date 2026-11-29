@@ -35,6 +35,12 @@ export const ca: Locale = {
     deleted: "Aquest fitxer s'ha eliminat. Es mostra l'última versió.",
     remoteBlocked: "No s'han carregat les imatges remotes d'aquest document.",
     remoteLoad: "Carrega les imatges remotes d'aquest document",
+    httpBlocked:
+      "S'han bloquejat algunes imatges d'aquest document: ha fallat la càrrega per https i no es permet http.",
+    imageBlockedTitle: (alt: string) =>
+      alt
+        ? `${alt} (ha fallat la càrrega per https)`
+        : "imatge bloquejada (ha fallat la càrrega per https)",
     reloadFailed: "No s'ha pogut tornar a carregar aquest fitxer. Es mostra l'última versió.",
   },
   more: "Més",
