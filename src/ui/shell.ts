@@ -1,143 +1,34 @@
 import logo from "../../assets/icon.svg?url";
 import { renderDocument } from "../render/document";
 import { blockRemoteImages, imagePolicy, watchUpgraded } from "../render/enhance/images";
-import { diagramsForPaper } from "../render/enhance/mermaid";
 import { inlineSvgs } from "../render/enhance/svg";
-import { LANGUAGE_KEY, LANGUAGES, language, resolveLanguage, strings } from "../strings";
+import { LANGUAGE_KEY, language, resolveLanguage, strings } from "../strings";
 import { applyUserCss } from "../themes/user-css";
-import { type ActionId, actions, bar, matchesKey, menus } from "./definition";
-import { clearMatches, highlightMatches } from "./find";
+import { type ActionId, actions, bar } from "./definition";
+import { basename, h, iconButton, userText } from "./dom";
+import { FindBar } from "./find-bar";
 import { type Backend, type Config, type Doc, type DocumentChanged, errorMessage } from "./ipc";
-import {
-  type Entry,
-  findTarget,
-  type Gesture,
-  History,
-  MARKDOWN,
-  markForPdf,
-  type PdfMark,
-  route,
-} from "./links";
-import { currentSection, type Section, sections } from "./outline";
+import { routeKey } from "./keyboard";
+import { type Entry, findTarget, type Gesture, MARKDOWN, route } from "./links";
+import { Menus } from "./menus";
+import { Modal } from "./modal";
+import { sections } from "./outline";
+import { OutlinePanel } from "./outline-panel";
+import { Printing } from "./print-dialog";
+import { drawEmpty, withRecent } from "./recents";
+import { keepReopen, takeReopen } from "./reopen";
+import { buildAbout, buildSettings, STYLES, THEMES } from "./settings-dialog";
+import { buildShortcuts } from "./shortcuts-panel";
+import { buildTab, pathOf, shown, type Tab } from "./tabs";
 import { restoreScroll, scrollAnchor, watchFile } from "./watch";
+import { addWindowButtons, dragOnMove } from "./window-controls";
 import { clampZoom, sheetLayout, stepZoom } from "./zoom";
 
-const MAX_RECENT_FILES = 10;
-const REPOSITORY = "https://github.com/nuncaeslupus/nacho-viewer";
+export { basename };
+
 const NOTICE_MS = 6000;
-const THEMES = ["system", "light", "dark"] as const;
-const STYLES = Object.keys(strings.styles) as (keyof typeof strings.styles)[];
-const FIND_DEBOUNCE_MS = 100;
-/** Find stops marking here, so a common word in a large document stays quick. */
-const FIND_LIMIT = 1000;
 /** Zoom keys come in bursts; the level is saved once the reader settles on it. */
 const ZOOM_SAVE_MS = 500;
-/** What to reopen after the remote-images reload, kept only for that reload. */
-const REOPEN = "nacho-viewer.reopen";
-
-const ARROW_STEPS: Record<string, number> = {
-  ArrowDown: 1,
-  ArrowRight: 1,
-  ArrowUp: -1,
-  ArrowLeft: -1,
-};
-
-/** Arrows pick the next or previous choice of a radio group, wrapping, as a native one does. */
-function arrowKeys(group: HTMLElement, items: HTMLElement[]): void {
-  group.addEventListener("keydown", (e) => {
-    const step = ARROW_STEPS[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const at = items.indexOf(e.target as HTMLElement);
-    const next = items[(at + step + items.length) % items.length];
-    next.focus();
-    next.click();
-  });
-}
-
-function takeReopen(): {
-  paths: string[];
-  guide: string;
-  settings: boolean;
-  remoteDocs: string[];
-} {
-  const none = { paths: [], guide: "", settings: false, remoteDocs: [] };
-  try {
-    const saved = sessionStorage.getItem(REOPEN);
-    sessionStorage.removeItem(REOPEN);
-    if (saved) return { ...none, ...JSON.parse(saved) };
-  } catch {}
-  return none;
-}
-/** Paper text sizes the print dialog offers; the zoom multiplies the sheet's print font. */
-const PRINT_SIZES = [
-  { label: strings.printDialog.small, zoom: 0.85 },
-  { label: strings.printDialog.normal, zoom: 1 },
-  { label: strings.printDialog.large, zoom: 1.2 },
-] as const;
-
-interface Tab {
-  history: History;
-  /** The tab's entry in the tab strip, and the file name on it. */
-  handle: HTMLElement;
-  label: HTMLElement;
-  /** The grey canvas that scrolls; each tab keeps its own, so switching keeps the scroll. */
-  canvas: HTMLElement;
-  sheet: HTMLElement;
-  /** View source: the file's Markdown in place of the sheet, while shown. */
-  source: HTMLPreElement;
-  /** The Markdown last read, for View source. */
-  text: string;
-  /** The outline of what the sheet shows. */
-  sections: Section[];
-  /** Counts loads and reloads, so only the latest request fills the sheet. */
-  loads: number;
-  /** The load in flight, or the last one. */
-  loading: Promise<void>;
-  /** The path the tab watches, and how to stop; follows the file the tab shows. */
-  watched?: { path: string; stop: () => void };
-}
-
-const pathOf = (tab: Tab) => tab.history.current.path;
-/** What the tab shows: the rendered sheet, or its source. */
-const shown = (tab: Tab) => (tab.source.hidden ? tab.sheet : tab.source);
-
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-/** A button showing `icon`: a glyph, or SVG path data on Material Symbols' 960 grid. */
-function iconButton(className: string, icon: string): HTMLButtonElement {
-  if (!icon.startsWith("M")) return h("button", className, icon);
-  const button = h("button", className);
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 -960 960 960");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", icon);
-  svg.append(path);
-  button.append(svg);
-  return button;
-}
-
-/** Text that comes from the user's files, not from `strings` (file names, paths, errors). */
-function userText<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text: string) {
-  const node = h(tag, className, text);
-  node.dataset.user = "";
-  return node;
-}
-
-export function basename(path: string): string {
-  return path.split(/[\\/]/).pop() || path;
-}
 
 /** The window: tab strip, the slim bar, and the tabs' sheets or the empty state. */
 export class Shell {
@@ -153,10 +44,7 @@ export class Shell {
   private readonly tabStrip = h("nav", "tabs");
   private readonly view = h("div", "view");
   private readonly empty = h("main", "empty");
-  private readonly menuBar = h("div", "menu-wrap");
-  /** A tab's ▾, or a right-click on it: show its file in the file manager, or copy its path. */
-  private readonly fileMenu = h("div", "menu file-menu");
-  private fileMenuPath = "";
+  private readonly menus: Menus;
   /** The user guide once opened: it stays out of the recent files. */
   private guidePath = "";
   /** Documents the reader chose to load remote images for, kept across the reload that allows it. */
@@ -164,31 +52,17 @@ export class Shell {
   private readonly notice = h("span", "notice");
   /** The zoom level; a click fits the sheet to the window's width, or returns to 100%. */
   private readonly zoomReadout = h("button", "zoom");
-  private readonly outlinePanel = h("nav", "outline");
-  private outlineOpen = false;
-  /** The sections the outline panel lists, so it is redrawn only when they change. */
-  private drawnSections: Section[] | null = null;
-  private readonly findBox = h("div", "find");
-  private readonly findInput = h("input", "find-input");
-  private readonly findCount = h("span", "find-count");
-  /** Find in page: the sheet holding the marks, the marks, and the current one. */
-  private found = { open: false, root: null as HTMLElement | null, marks: [] as HTMLElement[] };
-  private foundIndex = -1;
-  private foundMore = false;
-  private findTimer: ReturnType<typeof setTimeout> | undefined;
-  /** After a click in the outline, the clicked entry stays current until the reader scrolls. */
-  private sectionHeld = false;
+  private readonly outline = new OutlinePanel(this.view);
+  private readonly find: FindBar;
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
   private remoteItem: HTMLElement | null = null;
   /** The sheet fills the window rather than keeping a book's line length. */
   private wide = false;
-  /** The "New tab" entry in the strip, showing the start page, and the tab it was opened from. */
   private shortcutsPanel: HTMLElement | null = null;
-  /** The print dialog overlay while open, and the paper text size it last chose. */
-  private modal: HTMLElement | null = null;
-  private printZoom = 1;
+  /** The dialog overlay (print, settings, about) while open. */
+  private readonly modal: Modal;
+  private readonly printing: Printing;
   private themeItems: HTMLElement[] = [];
-  private sourceItem: HTMLElement | null = null;
   private theme: Config["theme"] = "system";
   private style: (typeof STYLES)[number] = "classic";
   private styleItems: HTMLElement[] = [];
@@ -198,22 +72,19 @@ export class Shell {
   private zoom = 100;
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   private dialogOpen = false;
-  /** The last PDF saved, so the next Export starts in its folder.
-   * ponytail: forgotten on restart; keep it in Config if that matters. */
-  private lastExport: string | undefined;
   private disposed = false;
   private readonly listeners = new AbortController();
   private unlisten: (() => void)[] = [];
 
   private readonly handlers: Record<ActionId, () => void> = {
     open: () => void this.openDialog(),
-    print: () => this.openPrintDialog("print"),
-    export: () => this.openPrintDialog("export"),
+    print: () => this.printing.openDialog("print"),
+    export: () => this.printing.openDialog("export"),
     closeTab: () => this.active && this.close(this.active),
     nextTab: () => this.cycleTab(1),
     previousTab: () => this.cycleTab(-1),
     outline: () => {
-      this.outlineOpen = !this.outlineOpen;
+      this.outline.toggle();
       this.update();
     },
     back: () => this.active && this.go(this.active, "back"),
@@ -228,10 +99,10 @@ export class Shell {
         this.wide = !this.wide;
         this.saveSettings();
       }),
-    find: () => this.openFind(),
-    findNext: () => this.stepFind(1),
-    findPrevious: () => this.stepFind(-1),
-    findClose: () => this.closeFind(),
+    find: () => this.find.open(),
+    findNext: () => this.find.step(1),
+    findPrevious: () => this.find.step(-1),
+    findClose: () => this.find.close(),
     theme: () => {
       this.theme = THEMES[(THEMES.indexOf(this.theme) + 1) % THEMES.length];
       this.saveSettings();
@@ -251,9 +122,38 @@ export class Shell {
     private readonly backend: Backend,
     private readonly reloadWindow: () => void = () => location.reload(),
   ) {
+    const shell = this;
+    this.menus = new Menus(root, {
+      backend,
+      run: (id) => this.run(id),
+      show: (message) => this.show(message),
+    });
+    this.find = new FindBar({
+      get active() {
+        return shell.active;
+      },
+      update: () => this.update(),
+      actionButton: (id, className) => this.actionButton(id, className),
+    });
+    this.modal = new Modal(root, () => this.active?.canvas);
+    this.printing = new Printing({
+      backend,
+      modal: this.modal,
+      root,
+      get active() {
+        return shell.active;
+      },
+      get dialogOpen() {
+        return shell.dialogOpen;
+      },
+      set dialogOpen(open: boolean) {
+        shell.dialogOpen = open;
+      },
+      recentFile: () => this.config?.recentFiles[0],
+      show: (message) => this.show(message),
+    });
     this.tabStrip.setAttribute("role", "tablist");
-    this.outlinePanel.setAttribute("aria-label", strings.actions.outline);
-    this.view.append(this.empty, this.outlinePanel);
+    this.view.append(this.empty, this.outline.panel);
     root.replaceChildren(this.buildTitleBar(), this.buildBar(), this.view);
     this.notice.setAttribute("role", "status");
     const signal = this.listeners.signal;
@@ -262,7 +162,7 @@ export class Shell {
     const doc = root.ownerDocument;
     doc.addEventListener("keydown", (e) => this.onKey(e), { signal });
     const outside = (e: Event) => {
-      const inside = (el: Element) => this.menuBar.contains(el) || el.closest(".tab-menu");
+      const inside = (el: Element) => this.menus.contains(el) || el.closest(".tab-menu");
       if (!(e.target instanceof Element && inside(e.target))) this.closeMenus();
     };
     doc.addEventListener("click", outside, { signal });
@@ -274,7 +174,7 @@ export class Shell {
         const el = e.target as Element;
         const picked = doc.getSelection();
         const copying = picked && !picked.isCollapsed && picked.getRangeAt(0).intersectsNode(el);
-        if (el !== this.findInput && !(copying && !el.closest("a, img"))) e.preventDefault();
+        if (!this.find.isInput(el) && !(copying && !el.closest("a, img"))) e.preventDefault();
       },
       { signal },
     );
@@ -292,7 +192,7 @@ export class Shell {
         if (!this.disposed) this.onDocumentChanged(change);
       }),
       this.backend.onUpdateAvailable(({ version }) => {
-        if (!this.disposed) this.offerUpdate(version);
+        if (!this.disposed) this.menus.offerUpdate(version);
       }),
     ]);
     if (this.disposed) for (const stop of unlisten) stop();
@@ -318,9 +218,7 @@ export class Shell {
       this.language = this.config.language ?? "auto";
       // The window picked its strings before the config was read; a stale pick reloads once.
       if (this.keepLanguage() && resolveLanguage(this.language, navigator.languages) !== language) {
-        try {
-          sessionStorage.setItem(REOPEN, JSON.stringify(reopen));
-        } catch {}
+        keepReopen(reopen);
         this.reloadWindow();
         return;
       }
@@ -353,7 +251,7 @@ export class Shell {
     this.canvasWidth?.disconnect();
     for (const tab of this.tabs) this.watch(tab, null);
     clearTimeout(this.noticeTimer);
-    clearTimeout(this.findTimer);
+    this.find.dispose();
     if (this.saveTimer !== undefined) this.writeSettings();
   }
 
@@ -398,12 +296,10 @@ export class Shell {
     const reopen = {
       paths,
       guide: this.guidePath,
-      settings: this.modal !== null,
+      settings: this.modal.current !== null,
       remoteDocs: [...this.remoteDocs],
     };
-    try {
-      sessionStorage.setItem(REOPEN, JSON.stringify(reopen));
-    } catch {}
+    keepReopen(reopen);
     this.reloadWindow();
   }
 
@@ -448,188 +344,30 @@ export class Shell {
     if (!this.disposed && this.active === tab) this.land(tab, jump);
   }
 
-  /** Print: the same page as Export, through the system dialog where the core offers it, else
-   * the webview's own print. */
-  private async print(): Promise<void> {
-    if (this.dialogOpen || !this.active) return;
-    this.dialogOpen = true;
-    this.applyPrintZoom();
-    try {
-      // `print()` usually blocks until the dialog closes; restoring after it covers a webview
-      // that never fires `afterprint`.
-      const back = await diagramsForPaper();
-      try {
-        if (!(await this.backend.printDocument())) window.print();
-      } finally {
-        back();
-      }
-    } catch {
-      this.show(strings.notices.printFailed);
-    } finally {
-      this.dialogOpen = false;
-    }
-  }
-
-  /** The sheet made ready for paper, with its links marked, while `print` makes the PDF. */
-  private async printToPdf(print: (marks: PdfMark[]) => Promise<void>): Promise<void> {
-    if (!this.active) return;
-    const back = await diagramsForPaper();
-    const { marks, clear } = markForPdf(this.active.sheet);
-    try {
-      await print(marks);
-    } finally {
-      clear();
-      back();
-    }
-  }
-
-  /** The print dialog's Preview: the PDF Export would save, opened in the system viewer. */
-  private async previewPdf(): Promise<void> {
-    if (this.dialogOpen || !this.active) return;
-    this.dialogOpen = true;
-    this.applyPrintZoom();
-    try {
-      const name = basename(pathOf(this.active)).replace(/\.[^.]*$/, "");
-      await this.printToPdf((marks) => this.backend.previewPdf(name, marks));
-    } catch {
-      this.show(strings.notices.previewFailed);
-    } finally {
-      this.dialogOpen = false;
-    }
-  }
-
-  /** Export: the print styling, saved as a PDF where the user picks (D-20). */
-  private async exportPdf(): Promise<void> {
-    if (this.dialogOpen || !this.active) return;
-    this.dialogOpen = true;
-    this.applyPrintZoom();
-    try {
-      const name = basename(pathOf(this.active)).replace(/\.[^.]*$/, "");
-      const near = this.lastExport ?? this.config?.recentFiles[0];
-      const path = await this.backend.saveDialog(`${name}.pdf`, near);
-      if (!path) return;
-      this.lastExport = path;
-      await this.printToPdf((marks) => this.backend.exportPdf(path, marks));
-    } catch {
-      this.show(strings.notices.exportFailed);
-    } finally {
-      this.dialogOpen = false;
-    }
-  }
-
-  /** The intermediate print page (D-20): pick a paper text size, then print or save as PDF. */
-  private openPrintDialog(primary: "print" | "export"): void {
-    if (this.modal || this.dialogOpen || !this.active) return;
-    const panel = h("section", "print-dialog");
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "true");
-    const title =
-      primary === "export" ? strings.printDialog.exportTitle : strings.printDialog.title;
-    panel.setAttribute("aria-label", title);
-    panel.append(h("h2", "", title));
-
-    const sizes = h("div", "print-sizes");
-    sizes.setAttribute("role", "radiogroup");
-    sizes.setAttribute("aria-label", strings.printDialog.size);
-    for (const size of PRINT_SIZES) {
-      const button = h("button", "print-size");
-      button.dataset.zoom = String(size.zoom);
-      button.setAttribute("role", "radio");
-      const sample = h("span", "print-sample", strings.printDialog.sample);
-      sample.style.fontSize = `${size.zoom}em`;
-      button.append(sample, h("span", "print-size-label", size.label));
-      button.addEventListener("click", () => this.pickPrintSize(size.zoom));
-      sizes.append(button);
-    }
-    panel.append(sizes);
-
-    // One action, the one the toolbar button asked for, so Print and Export stay distinct.
-    const row = h("div", "print-actions");
-    const isExport = primary === "export";
-    const action = isExport
-      ? h("button", "print-save", strings.actions.export)
-      : h("button", "print-go", strings.actions.print);
-    const cancel = h("button", "print-cancel", strings.printDialog.cancel);
-    action.addEventListener("click", () => {
-      this.closeModal();
-      void (isExport ? this.exportPdf() : this.print());
-    });
-    // Preview leaves the dialog open, so another size can be tried.
-    const preview = h("button", "print-preview", strings.printDialog.preview);
-    preview.addEventListener("click", () => void this.previewPdf());
-    cancel.addEventListener("click", () => this.closeModal());
-    row.append(action, preview, cancel);
-    panel.append(row);
-    this.showModal(panel, action);
-    this.markPrintSize();
-  }
-
   /** ⋮ More › Settings: theme and remote images, each applied as soon as it is picked. */
   private openSettings(): void {
-    if (this.modal || this.dialogOpen) return;
-    const s = strings.settingsDialog;
-    const panel = h("section", "print-dialog settings-dialog");
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "true");
-    panel.setAttribute("aria-label", s.title);
-
-    const themes = h("div", "settings-group");
-    themes.setAttribute("role", "radiogroup");
-    themes.setAttribute("aria-label", s.theme);
-    this.themeItems = THEMES.map((theme) => {
-      const item = h("button", "menu-item", strings.themes[theme]);
-      item.setAttribute("role", "radio");
-      item.dataset.theme = theme;
-      item.addEventListener("click", () => {
+    if (this.modal.current || this.dialogOpen) return;
+    const built = buildSettings({
+      pickTheme: (theme) => {
         this.theme = theme;
         this.saveSettings();
-      });
-      return item;
-    });
-    themes.append(...this.themeItems);
-
-    const styles = h("div", "settings-group");
-    styles.setAttribute("role", "radiogroup");
-    styles.setAttribute("aria-label", s.style);
-    this.styleItems = STYLES.map((style) => {
-      const item = h("button", "menu-item", strings.styles[style]);
-      item.setAttribute("role", "radio");
-      item.dataset.style = style;
-      item.addEventListener("click", () => {
+      },
+      pickStyle: (style) => {
         this.style = style;
         this.saveSettings();
-      });
-      return item;
+      },
+      pickLanguage: (code) => void this.setLanguage(code),
+      toggleRemoteImages: () => this.run("remoteImages"),
+      done: () => this.modal.close(),
     });
-    styles.append(...this.styleItems);
-    arrowKeys(themes, this.themeItems);
-    arrowKeys(styles, this.styleItems);
-
-    const languages = h("select", "settings-select");
-    languages.setAttribute("aria-label", s.language);
-    const choices: [string, string][] = [["auto", s.languageSystem], ...Object.entries(LANGUAGES)];
-    for (const [code, name] of choices) {
-      const option = h("option", "", name);
-      option.value = code;
-      if (code !== "auto") option.lang = code;
-      languages.append(option);
-    }
-    languages.addEventListener("change", () => void this.setLanguage(languages.value));
-    this.languageSelect = languages;
-
-    const remote = h("button", "menu-item", strings.actions.remoteImages);
-    remote.setAttribute("role", "checkbox");
-    remote.dataset.action = "remoteImages";
-    remote.addEventListener("click", () => this.run("remoteImages"));
-    this.remoteItem = remote;
-
-    const row = h("div", "print-actions");
-    const done = h("button", "print-go", s.done);
-    done.addEventListener("click", () => this.closeModal());
-    row.append(done);
-    panel.append(h("h2", "", s.title), h("h3", "", s.theme), themes, h("h3", "", s.style), styles);
-    panel.append(h("h3", "", s.language), languages, h("h3", "", s.images), remote, row);
-    this.showModal(panel, this.themeItems.find((i) => i.dataset.theme === this.theme) ?? done);
+    this.themeItems = built.themeItems;
+    this.styleItems = built.styleItems;
+    this.languageSelect = built.languageSelect;
+    this.remoteItem = built.remoteItem;
+    this.modal.show(
+      built.panel,
+      this.themeItems.find((i) => i.dataset.theme === this.theme) ?? built.done,
+    );
     this.update();
   }
 
@@ -668,50 +406,6 @@ export class Shell {
     } catch {
       return false;
     }
-  }
-
-  /** Shows `panel` over the whole window; a click beside it or Esc closes it. The wheel still scrolls the page. */
-  private showModal(panel: HTMLElement, focus: HTMLElement): void {
-    const overlay = h("div", "print-overlay");
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) this.closeModal();
-    });
-    overlay.addEventListener(
-      "wheel",
-      (e) => {
-        if (!panel.contains(e.target as Node)) this.active?.canvas.scrollBy(e.deltaX, e.deltaY);
-      },
-      { passive: true },
-    );
-    overlay.append(panel);
-    this.root.append(overlay);
-    this.modal = overlay;
-    focus.focus();
-  }
-
-  private pickPrintSize(zoom: number): void {
-    this.printZoom = zoom;
-    this.markPrintSize();
-  }
-
-  private markPrintSize(): void {
-    for (const b of this.modal?.querySelectorAll<HTMLElement>(".print-size") ?? []) {
-      const on = Number(b.dataset.zoom) === this.printZoom;
-      b.classList.toggle("current", on);
-      b.setAttribute("aria-checked", String(on));
-    }
-  }
-
-  private closeModal(): void {
-    this.modal?.remove();
-    this.modal = null;
-  }
-
-  private applyPrintZoom(): void {
-    this.root.ownerDocument.documentElement.style.setProperty(
-      "--print-zoom",
-      String(this.printZoom),
-    );
   }
 
   private async openDialog(): Promise<void> {
@@ -789,7 +483,7 @@ export class Shell {
       );
       if (!live()) return;
       tab.sections = sections(tab.sheet, outline);
-      if (this.found.root === shown(tab)) this.runFind(false);
+      if (this.find.root === shown(tab)) this.find.run(false);
       // ponytail: watching starts after a successful read, so a missing file adds no second
       // notice; a save in the moment between the two is not seen.
       this.watch(tab, entry.path);
@@ -951,122 +645,6 @@ export class Shell {
     if (tab && anchor) restoreScroll(tab.canvas, tab.sheet, anchor);
   }
 
-  /** Shows the active tab's outline, redrawn only when its sections changed. */
-  private drawOutline(): void {
-    const tab = this.active;
-    // The outline lists rendered headings, so a tab showing its source has none.
-    const open = this.outlineOpen && tab?.source.hidden === true;
-    this.outlinePanel.hidden = !open;
-    this.view.classList.toggle("with-outline", open);
-    if (!open) return;
-    if (this.drawnSections !== tab.sections) this.listSections(tab.sections);
-    if (!this.sectionHeld) this.markSection(currentSection(tab.canvas, tab.sections));
-  }
-
-  private listSections(list: Section[]): void {
-    this.drawnSections = list;
-    this.sectionHeld = false;
-    if (list.length === 0) {
-      this.outlinePanel.replaceChildren(h("p", "outline-empty", strings.outlineEmpty));
-      return;
-    }
-    const top = Math.min(...list.map((s) => s.heading.level));
-    const ul = h("ul");
-    for (const [i, { heading, node }] of list.entries()) {
-      const item = userText("button", "outline-item", heading.text);
-      item.title = heading.text;
-      item.style.setProperty("--depth", String(heading.level - top));
-      item.addEventListener("click", () => {
-        this.sectionHeld = true;
-        node.scrollIntoView?.();
-        this.markSection(i);
-      });
-      const li = h("li");
-      li.append(item);
-      ul.append(li);
-    }
-    this.outlinePanel.replaceChildren(ul);
-  }
-
-  private markSection(index: number): void {
-    for (const [i, item] of this.outlinePanel.querySelectorAll(".outline-item").entries()) {
-      item.classList.toggle("current", i === index);
-      if (i === index) item.setAttribute("aria-current", "location");
-      else item.removeAttribute("aria-current");
-    }
-  }
-
-  private openFind(): void {
-    clearTimeout(this.findTimer);
-    this.found.open = true;
-    this.findBox.hidden = false;
-    this.findInput.focus();
-    this.findInput.select();
-    this.runFind(true);
-    this.update();
-  }
-
-  private closeFind(): void {
-    clearTimeout(this.findTimer);
-    this.found.open = false;
-    this.findBox.hidden = true;
-    this.runFind(false);
-    this.update();
-  }
-
-  /** Marks the query's matches in the active sheet. `jump` goes to the first match from the
-   * reader's place; otherwise (a reload) the current match keeps its number. */
-  private runFind(jump: boolean): void {
-    const tab = this.active;
-    const keep = this.foundIndex;
-    if (this.found.root) clearMatches(this.found.root);
-    this.found.marks = [];
-    this.found.root = this.found.open && tab ? shown(tab) : null;
-    this.foundIndex = -1;
-    const { marks, more } = this.found.root
-      ? highlightMatches(this.found.root, this.findInput.value, FIND_LIMIT)
-      : { marks: [], more: false };
-    this.found.marks = marks;
-    this.foundMore = more;
-    let index = -1;
-    if (marks.length > 0 && !jump) index = Math.min(Math.max(keep, 0), marks.length - 1);
-    else if (marks.length > 0 && tab) {
-      const top = tab.canvas.getBoundingClientRect().top;
-      index = Math.max(
-        marks.findIndex((m) => m.getBoundingClientRect().top >= top),
-        0,
-      );
-    }
-    this.selectMatch(index, jump);
-  }
-
-  private stepFind(direction: 1 | -1): void {
-    const count = this.found.marks.length;
-    if (count > 0) this.selectMatch((this.foundIndex + direction + count) % count, true);
-  }
-
-  private selectMatch(index: number, scroll: boolean): void {
-    this.found.marks[this.foundIndex]?.classList.remove("current");
-    this.foundIndex = index;
-    const mark = this.found.marks[index];
-    if (mark) {
-      mark.classList.add("current");
-      if (scroll) {
-        for (let d = mark.closest("details"); d; d = d.parentElement?.closest("details") ?? null) {
-          d.open = true;
-        }
-        mark.scrollIntoView?.({ block: "center" });
-      }
-    }
-    const count = this.found.marks.length;
-    if (count > 0) {
-      const counted = this.foundMore ? strings.findCountMore : strings.findCount;
-      this.findCount.textContent = counted(index + 1, count);
-    } else if (this.found.open && this.findInput.value)
-      this.findCount.textContent = strings.findNone;
-    else this.findCount.replaceChildren();
-  }
-
   /** Help › Keyboard shortcuts: a list beside the page, not a dialog; F1 or Esc closes it. */
   private toggleShortcuts(): void {
     if (this.shortcutsPanel) {
@@ -1074,22 +652,7 @@ export class Shell {
       this.shortcutsPanel = null;
       return;
     }
-    const panel = h("section", "shortcuts");
-    panel.setAttribute("aria-label", strings.actions.shortcuts);
-    const table = h("table");
-    for (const action of Object.values(actions)) {
-      const row = h("tr");
-      row.dataset.action = action.id;
-      const key = h("td");
-      key.append(h("kbd", "", action.key));
-      row.append(h("td", "", action.label), key);
-      table.append(row);
-    }
-    panel.append(
-      h("h2", "", strings.actions.shortcuts),
-      table,
-      h("p", "shortcuts-hint", strings.shortcutsHint),
-    );
+    const panel = buildShortcuts();
     this.view.append(panel);
     this.shortcutsPanel = panel;
   }
@@ -1106,32 +669,18 @@ export class Shell {
 
   private async openAbout(): Promise<void> {
     const version = await this.backend.appVersion();
-    if (this.modal) return;
-    const s = strings.aboutDialog;
-    const panel = h("section", "print-dialog about-dialog");
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "true");
-    panel.setAttribute("aria-label", strings.actions.about);
-    const row = h("div", "print-actions");
-    const github = h("button", "print-go", s.github);
-    github.addEventListener("click", () => void this.backend.openExternal(REPOSITORY));
-    const close = h("button", "print-cancel", s.close);
-    close.addEventListener("click", () => this.closeModal());
-    row.append(github, close);
-    panel.append(
-      h("h2", "", strings.appName),
-      h("p", "", s.version(version)),
-      h("p", "", s.tagline),
-      h("p", "", s.license),
-      row,
+    if (this.modal.current) return;
+    const { panel, close } = buildAbout(
+      version,
+      (url) => void this.backend.openExternal(url),
+      () => this.modal.close(),
     );
-    this.showModal(panel, close);
+    this.modal.show(panel, close);
   }
 
   private remember(path: string): void {
     if (!this.config || path === this.guidePath) return;
-    const recent = [path, ...this.config.recentFiles.filter((p) => p !== path)];
-    this.saveRecent(recent.slice(0, MAX_RECENT_FILES));
+    this.saveRecent(withRecent(this.config.recentFiles, path));
   }
 
   private saveRecent(recentFiles: string[]): void {
@@ -1142,63 +691,35 @@ export class Shell {
       .catch(() => this.show(strings.notices.recentFilesNotSaved));
   }
 
-  /** Redraws the page and puts focus on the X now in `index`'s place, or on the drop area. */
-  private dropRecent(recentFiles: string[], index: number): void {
-    this.saveRecent(recentFiles);
-    this.drawEmpty();
-    const removes = this.empty.querySelectorAll<HTMLElement>(".recent-remove");
-    (
-      removes[Math.min(index, removes.length - 1)] ?? this.empty.querySelector<HTMLElement>(".drop")
-    )?.focus();
+  /** "Open or drop a Markdown file", and the recent files under it. */
+  private drawEmpty(): void {
+    drawEmpty(this.empty, {
+      recentFiles: () => this.config?.recentFiles ?? [],
+      open: () => this.run("open"),
+      openPath: (path) => void this.openPaths([path]),
+      saveRecent: (recentFiles) => this.saveRecent(recentFiles),
+    });
   }
 
   private addTab(entry: Entry): Tab {
-    const handle = h("div", "tab");
-    handle.setAttribute("role", "tab");
-    // Named in update(), since following a link changes the tab's file.
-    const label = userText("button", "tab-label", "");
-    const menu = iconButton("tab-menu", strings.icons.fileMenu);
-    menu.title = strings.fileMenu.button;
-    menu.setAttribute("aria-label", strings.fileMenu.button);
-    menu.setAttribute("aria-haspopup", "menu");
-    menu.setAttribute("aria-expanded", "false");
     const close = this.actionButton("closeTab", "tab-close");
-    handle.append(label, menu, close);
-
-    const canvas = h("div", "canvas");
-    const sheet = h("article", "sheet");
-    const source = userText("pre", "sheet source", "");
-    source.hidden = true;
-    canvas.append(sheet, source);
-    const tab: Tab = {
-      history: new History(entry),
-      handle,
-      label,
-      canvas,
-      sheet,
-      source,
-      text: "",
-      sections: [],
-      loads: 0,
-      loading: Promise.resolve(),
-    };
-    label.addEventListener("click", () => this.activate(tab));
+    const { tab, menu } = buildTab(entry, close);
+    const { handle, canvas } = tab;
+    tab.label.addEventListener("click", () => this.activate(tab));
     menu.addEventListener("click", () => {
-      if (!this.fileMenu.hidden) return this.closeMenus();
+      if (!this.menus.fileMenuHidden) return this.closeMenus();
       const at = menu.getBoundingClientRect();
-      this.openFileMenu(at.left, at.bottom, pathOf(tab));
+      this.menus.openFileMenu(at.left, at.bottom, pathOf(tab));
       menu.setAttribute("aria-expanded", "true");
     });
     handle.addEventListener("contextmenu", (e) => {
       e.preventDefault();
-      this.openFileMenu(e.clientX, e.clientY, pathOf(tab));
+      this.menus.openFileMenu(e.clientX, e.clientY, pathOf(tab));
     });
     canvas.addEventListener(
       "scroll",
       () => {
-        if (tab === this.active && this.outlineOpen && !this.sectionHeld) {
-          this.markSection(currentSection(canvas, tab.sections));
-        }
+        if (tab === this.active) this.outline.follow(tab);
       },
       { passive: true, signal: this.listeners.signal },
     );
@@ -1207,7 +728,7 @@ export class Shell {
       canvas.addEventListener(
         type,
         () => {
-          this.sectionHeld = false;
+          this.outline.held = false;
         },
         { passive: true, signal: this.listeners.signal },
       );
@@ -1237,7 +758,7 @@ export class Shell {
     tab.source.hidden = !on;
     tab.sheet.hidden = on;
     tab.canvas.scrollTop = 0;
-    if (this.found.open) this.runFind(true);
+    if (this.find.isOpen) this.find.run(true);
     this.update();
   }
 
@@ -1264,8 +785,8 @@ export class Shell {
     if (actions[id].needsDocument && !this.active) return false;
     if (id === "back") return this.active?.history.canGoBack === true;
     if (id === "forward") return this.active?.history.canGoForward === true;
-    if (id === "findNext" || id === "findPrevious") return this.found.marks.length > 0;
-    if (id === "findClose") return this.found.open;
+    if (id === "findNext" || id === "findPrevious") return this.find.matches > 0;
+    if (id === "findClose") return this.find.isOpen;
     if (id === "remoteImages") return this.config !== null;
     // The outline lists the rendered headings.
     if (id === "outline") return this.active?.source.hidden === true;
@@ -1287,42 +808,6 @@ export class Shell {
     return button;
   }
 
-  /** Linux: moves the window only once the mouse moves with the button held. Started on a bare
-   * press, as data-tauri-drag-region does, GTK keeps the window grabbed after the release and
-   * later clicks move the window instead of reaching the app. */
-  private dragOnMove(handles: HTMLElement[]): void {
-    const controls = this.backend.window;
-    if (!controls) return;
-    const handle = (t: EventTarget | null) =>
-      handles.includes(t as HTMLElement) || handles[1]?.contains(t as Node) === true;
-    let pressed: { x: number; y: number } | null = null;
-    const on = { signal: this.listeners.signal };
-    this.titleBar.addEventListener(
-      "mousedown",
-      (e) => {
-        if (e.button !== 0 || !handle(e.target)) return;
-        if (e.detail === 2) void Promise.resolve().then(() => controls.toggleMaximize());
-        else pressed = { x: e.clientX, y: e.clientY };
-      },
-      on,
-    );
-    window.addEventListener(
-      "mousemove",
-      (e) => {
-        if (!pressed) return;
-        if (!(e.buttons & 1)) pressed = null;
-        else if (Math.abs(e.clientX - pressed.x) + Math.abs(e.clientY - pressed.y) > 3) {
-          pressed = null;
-          void Promise.resolve()
-            .then(() => controls.startDragging())
-            .catch(() => {});
-        }
-      },
-      on,
-    );
-    window.addEventListener("mouseup", () => (pressed = null), on);
-  }
-
   private buildTitleBar(): HTMLElement {
     const drag = h("div", "drag");
     const brand = h("div", "brand");
@@ -1339,7 +824,7 @@ export class Shell {
     if (!/Linux/.test(navigator.platform)) {
       for (const el of handles) el.dataset.tauriDragRegion = "";
     } else {
-      this.dragOnMove(handles);
+      dragOnMove(this.titleBar, handles, controls, this.listeners.signal);
     }
     // Dragging the window takes the mouse before any click, so the menus close here.
     this.titleBar.addEventListener(
@@ -1360,43 +845,14 @@ export class Shell {
     // macOS keeps its own buttons, over the strip's left end.
     if (/Mac/.test(navigator.platform)) this.titleBar.classList.add("mac");
     else if (controls) {
-      const w = strings.windowControls;
-      const i = strings.icons;
-      const box = h("div", "window-controls");
-      for (const [label, icon, act] of [
-        [w.minimize, i.minimize, () => controls.minimize()],
-        [w.maximize, i.maximize, () => controls.toggleMaximize()],
-        [w.close, i.closeWindow, () => controls.close()],
-      ] as const) {
-        const button = iconButton("window-button", icon);
-        button.title = label;
-        button.setAttribute("aria-label", label);
-        button.addEventListener("click", () => void act());
-        box.append(button);
-      }
-      box.lastElementChild?.classList.add("window-close");
-      this.titleBar.append(box);
-      // Maximize turns into Restore while the window is maximized, as on Chrome.
-      const maximize = box.children[1] as HTMLButtonElement;
-      const sync = () =>
-        Promise.resolve()
-          .then(() => controls.isMaximized())
-          .then((max) => {
-            const label = max ? w.restore : w.maximize;
-            const icon = iconButton("window-button", max ? i.restore : i.maximize);
-            maximize.replaceChildren(...icon.childNodes);
-            maximize.title = label;
-            maximize.setAttribute("aria-label", label);
-          })
-          .catch(() => {});
-      void sync();
-      Promise.resolve()
-        .then(() => controls.onResized(() => void sync()))
-        .then((stop) => {
-          if (this.disposed) stop();
-          else this.stopResize = stop;
-        })
-        .catch(() => {});
+      addWindowButtons(
+        this.titleBar,
+        controls,
+        () => this.disposed,
+        (stop) => {
+          this.stopResize = stop;
+        },
+      );
     }
     return this.titleBar;
   }
@@ -1408,7 +864,7 @@ export class Shell {
       for (const item of items) {
         if (item.kind === "button") zone.append(this.actionButton(item.action, "bar-button"));
         else if (item.kind === "notice") zone.append(this.notice);
-        else if (item.kind === "more") zone.append(this.buildMore());
+        else if (item.kind === "more") zone.append(this.menus.build());
         else {
           this.zoomReadout.title = strings.zoomToggle;
           this.zoomReadout.addEventListener("click", () => this.setZoom(100));
@@ -1417,187 +873,35 @@ export class Shell {
       }
       header.append(zone);
     }
-    header.append(this.buildFind());
+    header.append(this.find.build());
     return header;
   }
 
-  /** The find box under the bar, shown by Find: Enter and Shift+Enter cycle the matches. */
-  private buildFind(): HTMLElement {
-    this.findBox.hidden = true;
-    this.findBox.setAttribute("role", "search");
-    this.findInput.type = "text";
-    this.findInput.placeholder = strings.findPlaceholder;
-    this.findInput.setAttribute("aria-label", strings.findPlaceholder);
-    const search = () => {
-      clearTimeout(this.findTimer);
-      this.findTimer = undefined;
-      this.runFind(true);
-      this.update();
-    };
-    this.findInput.addEventListener("input", () => {
-      clearTimeout(this.findTimer);
-      this.findTimer = setTimeout(search, FIND_DEBOUNCE_MS);
-    });
-    this.findInput.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      // Typed and Enter at once: the search runs first, then Enter moves on, as it would have.
-      if (this.findTimer !== undefined) search();
-      this.stepFind(e.shiftKey ? -1 : 1);
-    });
-    this.findCount.setAttribute("aria-live", "polite");
-    this.findBox.append(
-      this.findInput,
-      this.findCount,
-      this.actionButton("findPrevious", "find-button"),
-      this.actionButton("findNext", "find-button"),
-      this.actionButton("findClose", "find-button"),
-    );
-    return this.findBox;
-  }
-
-  /** ⋮ More: the menu's sections in one list, divided by rules. */
-  private buildMore(): HTMLElement {
-    const button = iconButton("menu-button", strings.icons.more);
-    button.title = strings.more;
-    button.setAttribute("aria-label", strings.more);
-    button.setAttribute("aria-haspopup", "menu");
-    button.setAttribute("aria-expanded", "false");
-    const list = h("div", "menu");
-    list.setAttribute("role", "menu");
-    list.hidden = true;
-    for (const [n, section] of menus.entries()) {
-      if (n > 0) {
-        const rule = h("div", "menu-rule");
-        rule.setAttribute("role", "separator");
-        list.append(rule);
-      }
-      for (const id of section) {
-        const item = h("button", "menu-item", actions[id].label);
-        item.setAttribute("role", "menuitem");
-        item.dataset.action = id;
-        // Each command shows its shortcut, as native menus do.
-        item.setAttribute("aria-keyshortcuts", actions[id].key);
-        item.append(h("kbd", "menu-key", actions[id].key));
-        if (id === "viewSource") {
-          this.sourceItem = item;
-          item.setAttribute("role", "menuitemcheckbox");
-        }
-        if (id === "wideSheet") item.setAttribute("role", "menuitemcheckbox");
-        item.addEventListener("click", () => {
-          this.closeMenus();
-          this.run(id);
-        });
-        list.append(item);
-      }
-    }
-    button.addEventListener("click", () => {
-      const opening = list.hidden;
-      this.closeMenus();
-      list.hidden = !opening;
-      button.setAttribute("aria-expanded", String(opening));
-    });
-    this.menuBar.append(button, list, this.buildFileMenu());
-    return this.menuBar;
-  }
-
-  private buildFileMenu(): HTMLElement {
-    const menu = this.fileMenu;
-    menu.setAttribute("role", "menu");
-    menu.hidden = true;
-    const platform = navigator.platform;
-    const m = strings.fileMenu;
-    const reveal = /Mac/.test(platform)
-      ? m.revealMac
-      : /Win/.test(platform)
-        ? m.revealWindows
-        : m.revealLinux;
-    const item = (label: string, act: (path: string) => Promise<void>, failed: string) => {
-      const button = h("button", "menu-item", label);
-      button.setAttribute("role", "menuitem");
-      button.addEventListener("click", () => {
-        this.closeMenus();
-        act(this.fileMenuPath).catch(() => this.show(failed));
-      });
-      return button;
-    };
-    menu.append(
-      item(reveal, (path) => this.backend.revealFile(path), strings.notices.revealFailed),
-      item(m.copyPath, (path) => navigator.clipboard.writeText(path), strings.notices.copyFailed),
-    );
-    return menu;
-  }
-
-  private openFileMenu(x: number, y: number, path: string): void {
-    this.closeMenus();
-    this.fileMenuPath = path;
-    this.fileMenu.hidden = false;
-    // Kept inside the window when opened near its right or bottom edge.
-    const { innerWidth, innerHeight } = this.root.ownerDocument.defaultView ?? window;
-    const { width, height } = this.fileMenu.getBoundingClientRect();
-    this.fileMenu.style.left = `${Math.max(0, Math.min(x, innerWidth - width))}px`;
-    this.fileMenu.style.top = `${Math.max(0, Math.min(y, innerHeight - height))}px`;
-  }
-
-  /** More › Restart to update to x.y.z, in its own section at the end; a later version replaces it.
-   * A dot on ⋮ says it is there, since nothing else does. */
-  private offerUpdate(version: string): void {
-    const more = this.menuBar.querySelector<HTMLElement>(".menu-button");
-    if (more) {
-      more.dataset.update = "";
-      more.title = strings.moreUpdate;
-      more.setAttribute("aria-label", strings.moreUpdate);
-    }
-    const list = this.menuBar.querySelector(".menu");
-    const offered = list?.querySelector('[data-action="update"]');
-    if (offered) offered.textContent = strings.restartToUpdate(version);
-    if (!list || offered) return;
-    const rule = h("div", "menu-rule");
-    rule.setAttribute("role", "separator");
-    const item = h("button", "menu-item", strings.restartToUpdate(version));
-    item.setAttribute("role", "menuitem");
-    item.dataset.action = "update";
-    item.addEventListener("click", () => {
-      this.closeMenus();
-      this.backend.installUpdate().catch(() => this.show(strings.notices.updateFailed));
-    });
-    list.append(rule, item);
-  }
-
   private closeMenus(): void {
-    for (const list of this.menuBar.querySelectorAll<HTMLElement>(".menu")) list.hidden = true;
-    const buttons = this.root.querySelectorAll(".menu-button, .tab-menu");
-    for (const button of buttons) {
-      button.setAttribute("aria-expanded", "false");
-    }
+    this.menus.close();
   }
 
   private onKey(e: KeyboardEvent): void {
-    // A key may scroll the page, which releases a section clicked in the outline.
-    this.sectionHeld = false;
-    // The print and settings dialogs are modal: Esc closes them, other shortcuts wait.
-    if (this.modal) {
-      if (e.key === "Escape") {
-        this.closeModal();
-        e.preventDefault();
-      }
-      return;
-    }
-    // Esc closes an open menu or the shortcuts list before it closes find.
-    const menuOpen = [...this.menuBar.querySelectorAll<HTMLElement>(".menu")].some(
-      (m) => !m.hidden,
-    );
-    if (e.key === "Escape" && (menuOpen || this.shortcutsPanel)) {
-      this.closeMenus();
-      if (this.shortcutsPanel) this.toggleShortcuts();
-      e.preventDefault();
-      return;
-    }
-    const action = Object.values(actions).find((a) => matchesKey(a.key, e));
-    if (action && this.enabled(action.id)) {
-      e.preventDefault();
-      this.run(action.id);
-    }
+    const shell = this;
+    routeKey(e, {
+      releaseSection: () => {
+        this.outline.held = false;
+      },
+      get modalOpen() {
+        return shell.modal.current !== null;
+      },
+      closeModal: () => this.modal.close(),
+      get menuOpen() {
+        return shell.menus.isOpen;
+      },
+      get shortcutsOpen() {
+        return shell.shortcutsPanel !== null;
+      },
+      closeMenus: () => this.closeMenus(),
+      toggleShortcuts: () => this.toggleShortcuts(),
+      enabled: (id) => this.enabled(id),
+      run: (id) => this.run(id),
+    });
   }
 
   /**
@@ -1636,21 +940,16 @@ export class Shell {
     this.root.ownerDocument.title = active
       ? strings.windowTitle(basename(pathOf(active)))
       : strings.appName;
-    // Find follows the active tab, and closes with the last one.
-    if (!active) {
-      this.found.open = false;
-      this.findBox.hidden = true;
-    }
-    if (this.found.root !== (this.found.open && active ? shown(active) : null)) this.runFind(true);
+    this.find.followTab(active);
     for (const node of this.root.querySelectorAll<HTMLButtonElement>("button[data-action]")) {
       if (node.classList.contains("tab-close")) continue;
       node.disabled = !this.enabled(node.dataset.action as ActionId);
     }
     for (const node of this.root.querySelectorAll(".bar-button[data-action=outline]")) {
-      node.setAttribute("aria-pressed", String(this.outlineOpen));
+      node.setAttribute("aria-pressed", String(this.outline.open));
     }
     this.applySettings();
-    this.drawOutline();
+    this.outline.draw(active);
     // After the outline, which moves the canvas's edge.
     this.layoutSheet();
   }
@@ -1698,38 +997,9 @@ export class Shell {
     }
     if (this.languageSelect) this.languageSelect.value = this.language;
     this.remoteItem?.setAttribute("aria-checked", String(this.config?.remoteImages ?? false));
-    this.sourceItem?.setAttribute("aria-checked", String(this.active?.source.hidden === false));
-  }
-
-  /** "Open or drop a Markdown file", and the recent files under it. */
-  private drawEmpty(): void {
-    const drop = h("button", "drop", strings.emptyState);
-    drop.addEventListener("click", () => this.run("open"));
-    this.empty.replaceChildren(drop);
-    const recent = this.config?.recentFiles ?? [];
-    if (recent.length === 0) return;
-    const section = h("section", "recent");
-    const list = h("ul");
-    recent.forEach((path, index) => {
-      const item = userText("button", "recent-file", basename(path));
-      item.title = path;
-      item.addEventListener("click", () => void this.openPaths([path]));
-      const remove = iconButton("recent-remove", strings.icons.closeTab);
-      remove.title = strings.recentRemove(basename(path));
-      remove.setAttribute("aria-label", remove.title);
-      remove.addEventListener("click", () =>
-        this.dropRecent(
-          recent.filter((p) => p !== path),
-          index,
-        ),
-      );
-      const li = h("li");
-      li.append(item, remove);
-      list.append(li);
-    });
-    const clear = h("button", "recent-clear", strings.recentClear);
-    clear.addEventListener("click", () => this.dropRecent([], 0));
-    section.append(h("h2", "", strings.recentFiles), list, clear);
-    this.empty.append(section);
+    this.menus.sourceItem?.setAttribute(
+      "aria-checked",
+      String(this.active?.source.hidden === false),
+    );
   }
 }
