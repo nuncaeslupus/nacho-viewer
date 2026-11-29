@@ -4,12 +4,11 @@ name: stats
 # SNAP_METRICS_CREDENTIALS (`snapcraft export-login --acls package_metrics`); without it they are skipped.
 # Repository traffic needs STATS_TRAFFIC_TOKEN: a fine-grained token for this repo with
 # Administration: read (GITHUB_TOKEN cannot read traffic); without it the traffic cards are skipped.
-# GitHub sometimes skips a scheduled run, so a second daily slot backs it up; a rerun the
-# same day replaces that day's row.
+# GitHub delays scheduled runs here by 5-10 hours (and sometimes skips one), so it runs every
+# 3 hours to land each UTC day; a rerun the same day only replaces that day's row.
 on:
   schedule:
-    - cron: "17 6 * * *"
-    - cron: "43 17 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 concurrency:
