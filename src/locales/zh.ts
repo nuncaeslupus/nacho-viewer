@@ -34,6 +34,7 @@ export const zh: Locale = {
     deleted: "此文件已被删除，正在显示最后的版本。",
     remoteBlocked: "此文档中的远程图片未加载。",
     remoteLoad: "加载此文档的远程图片",
+    httpBlocked: "此文档中的部分图片已被拦截:它们只能通过不安全的 http 获取。",
     reloadFailed: "无法重新加载此文件，正在显示最后的版本。",
   },
   more: "更多",

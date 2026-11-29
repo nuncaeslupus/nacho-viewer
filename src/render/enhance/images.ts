@@ -4,6 +4,8 @@ export type ImagePolicy = (el: Element) => void;
 const DATA = /^\s*data:/i;
 const WEB = /^https?:/;
 const SVG = /\.svg$/i;
+/** Marks an `<img>` whose `http:` URL was moved to https, so its failure can be told apart. */
+const UPGRADED = "data-http-upgraded";
 
 /** Where an image URL in the document at `docPath` points: a local file or a remote URL. */
 export type Target = { local: string } | { remote: string };
@@ -59,11 +61,33 @@ export function imagePolicy(
     if ("remote" in target) {
       if (!remoteImages) el.setAttribute("data-remote-src", src);
       // The CSP admits only https images, so http is upgraded rather than left to break.
-      else if (WEB.test(target.remote))
+      else if (WEB.test(target.remote)) {
         el.setAttribute("src", target.remote.replace(WEB, "https:"));
+        if (/^http:/i.test(target.remote)) el.setAttribute(UPGRADED, "");
+      }
     } else if (SVG.test(target.local)) el.setAttribute("data-svg-path", target.local);
     else el.setAttribute("src", toImageUrl(target.local));
   };
+}
+
+/**
+ * An image that was upgraded from http and then fails to load (the server has no https) is
+ * given the blocked treatment: its source is dropped, `data-http-blocked` is set and `onBlocked`
+ * is called once per image. Not the remote-images-off notice: the setting is on.
+ */
+export function watchUpgraded(root: ParentNode, onBlocked: () => void): void {
+  for (const img of root.querySelectorAll<HTMLImageElement>(`img[${UPGRADED}]`)) {
+    const block = () => {
+      if (img.hasAttribute("data-http-blocked")) return;
+      img.removeAttribute("src");
+      img.removeAttribute("srcset");
+      img.setAttribute("data-http-blocked", "");
+      img.title = img.alt ? `${img.alt} (insecure http)` : "image blocked (insecure http)";
+      onBlocked();
+    };
+    img.addEventListener("error", block, { once: true });
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) block();
+  }
 }
 
 /** Each candidate's URL resolved and moved to https, its descriptor (`2x`, `300w`) kept. */

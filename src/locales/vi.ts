@@ -34,6 +34,8 @@ export const vi: Locale = {
     deleted: "Tệp này đã bị xóa. Đang hiển thị phiên bản cuối cùng.",
     remoteBlocked: "Các hình ảnh từ xa trong tài liệu này chưa được tải.",
     remoteLoad: "Tải hình ảnh từ xa cho tài liệu này",
+    httpBlocked:
+      "Một số hình ảnh trong tài liệu này đã bị chặn: chúng chỉ có qua http không an toàn.",
     reloadFailed: "Không thể tải lại tệp này. Đang hiển thị phiên bản cuối cùng.",
   },
   more: "Thêm",

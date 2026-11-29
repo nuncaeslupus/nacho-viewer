@@ -34,6 +34,8 @@ export const tr: Locale = {
     deleted: "Bu dosya silindi. Son sürüm gösteriliyor.",
     remoteBlocked: "Bu belgedeki uzak görseller yüklenmedi.",
     remoteLoad: "Bu belgenin uzak görsellerini yükle",
+    httpBlocked:
+      "Bu belgedeki bazı görseller engellendi: yalnızca güvensiz http üzerinden erişilebiliyor.",
     reloadFailed: "Bu dosya yeniden yüklenemedi. Son sürüm gösteriliyor.",
   },
   more: "Diğer",

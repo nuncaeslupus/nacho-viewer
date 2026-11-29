@@ -36,6 +36,8 @@ export const de: Locale = {
     deleted: "Diese Datei wurde gelöscht. Die letzte Version wird angezeigt.",
     remoteBlocked: "Externe Bilder in diesem Dokument wurden nicht geladen.",
     remoteLoad: "Externe Bilder für dieses Dokument laden",
+    httpBlocked:
+      "Einige Bilder in diesem Dokument wurden blockiert: Sie sind nur über unsicheres http erreichbar.",
     reloadFailed: "Diese Datei konnte nicht neu geladen werden. Die letzte Version wird angezeigt.",
   },
   more: "Mehr",

@@ -36,6 +36,8 @@ export const it: Locale = {
     deleted: "Questo file è stato eliminato. Viene mostrata l’ultima versione.",
     remoteBlocked: "Le immagini remote di questo documento non sono state caricate.",
     remoteLoad: "Carica le immagini remote di questo documento",
+    httpBlocked:
+      "Alcune immagini di questo documento sono state bloccate: sono disponibili solo tramite http, non sicuro.",
     reloadFailed: "Impossibile ricaricare questo file. Viene mostrata l’ultima versione.",
   },
   more: "Altro",

@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "../pipeline";
 import { sanitize } from "../sanitize";
-import { classify, imagePolicy } from "./images";
+import { classify, imagePolicy, watchUpgraded } from "./images";
 
 const DOC = "/home/u/notes/readme.md";
 const image = (p: string) => `image://localhost/${encodeURIComponent(p)}`;
@@ -73,5 +73,24 @@ describe("imagePolicy", () => {
   it("test_classify_windows_path_keeps_the_drive_letter_first", () => {
     expect(classify("C:\\a b\\doc.md", "docs/x.png")).toEqual({ local: "C:/a b/docs/x.png" });
     expect(classify("C:\\a\\doc.md", "/x.png")).toEqual({ local: "C:/x.png" });
+  });
+});
+
+describe("http images", () => {
+  it("test_http_image_upgraded_to_https_and_blocked_on_error", () => {
+    const root = images("![a](http://example.com/a.png) ![b](https://example.com/b.png)", true);
+    const [a, b] = Array.from(root.querySelectorAll("img"));
+    expect(a.getAttribute("src")).toBe("https://example.com/a.png");
+    const blocked = vi.fn();
+    watchUpgraded(root, blocked);
+    // Only the upgraded image is watched: an https one failing is not "insecure http".
+    b.dispatchEvent(new Event("error"));
+    expect(blocked).not.toHaveBeenCalled();
+    a.dispatchEvent(new Event("error"));
+    a.dispatchEvent(new Event("error"));
+    expect(blocked).toHaveBeenCalledTimes(1);
+    expect(a.hasAttribute("src")).toBe(false);
+    expect(a.hasAttribute("data-http-blocked")).toBe(true);
+    expect(a.title).toContain("insecure http");
   });
 });

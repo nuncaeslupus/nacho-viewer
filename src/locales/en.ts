@@ -32,6 +32,8 @@ export const en = {
     deleted: "This file was deleted. Showing the last version.",
     remoteBlocked: "Remote images in this document were not loaded.",
     remoteLoad: "Load remote images for this document",
+    httpBlocked:
+      "Some images in this document were blocked: they are only available over insecure http.",
     reloadFailed: "This file could not be reloaded. Showing the last version.",
   },
   more: "More",
