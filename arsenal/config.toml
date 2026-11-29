@@ -180,5 +180,6 @@ reviewer-identity = "distinct-session"
 [skills]
 android = false
 extract = false
+publish = false
 python = false
 workflow = true
