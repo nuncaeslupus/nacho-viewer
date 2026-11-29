@@ -37,6 +37,8 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             if let Ok(cache) = app.path().app_cache_dir() {
+                commands::clear_previews(&commands::preview_dir(&cache));
+                // Before previews had their own folder they sat in the cache folder itself.
                 commands::clear_previews(&cache);
             }
             let state = AppState::new(app.handle())?;

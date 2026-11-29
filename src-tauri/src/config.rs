@@ -138,6 +138,21 @@ pub fn load(path: &Path) -> Config {
     })
 }
 
+/// Whether the file at `path` was written by a newer version of the app.
+pub fn is_from_newer_version(path: &Path) -> bool {
+    fs::read_to_string(path).is_ok_and(|text| newer_version(&text).is_some())
+}
+
+/// Saves unless the file on disk is from a newer version: that file is never overwritten, since
+/// this build would drop the settings it cannot read. `Ok(false)` means nothing was written and
+/// the change applies to this run only.
+pub fn save_unless_newer(path: &Path, config: &Config) -> Result<bool, IpcError> {
+    if is_from_newer_version(path) {
+        return Ok(false);
+    }
+    save(path, config).map(|()| true)
+}
+
 /// `config.json.bak`, or `config.json.1.bak`, `config.json.2.bak`, … if that is taken.
 fn free_backup(path: &Path) -> Option<PathBuf> {
     (0..1000)
@@ -273,6 +288,30 @@ mod tests {
         assert_eq!(config.theme, Theme::System);
         assert!(config.remote_images);
         assert!(path.exists());
+    }
+
+    #[test]
+    fn test_config_newer_version_is_never_overwritten() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.json");
+        let text = r#"{"version": 2, "theme": "dark", "newThing": 3}"#;
+        fs::write(&path, text).unwrap();
+        assert!(is_from_newer_version(&path));
+        let config = Config {
+            theme: Theme::Light,
+            ..load(&path)
+        };
+        assert!(!save_unless_newer(&path, &config).unwrap());
+        assert_eq!(fs::read_to_string(&path).unwrap(), text);
+        assert!(!dir.path().join("config.json.bak").exists());
+
+        // A current file, or none, is saved as usual.
+        fs::write(&path, r#"{"version": 1}"#).unwrap();
+        assert!(!is_from_newer_version(&path));
+        assert!(save_unless_newer(&path, &config).unwrap());
+        assert_eq!(load(&path).theme, Theme::Light);
+        let fresh = dir.path().join("new.json");
+        assert!(save_unless_newer(&fresh, &config).unwrap());
     }
 
     #[test]
