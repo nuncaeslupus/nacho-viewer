@@ -153,8 +153,11 @@ export function barButtons(): ActionId[] {
 }
 
 /** Layouts that put no digit or Latin letter on a key (AZERTY's shifted digits, Cyrillic,
- * Greek) still reach `Ctrl+0` or `Ctrl+B` through the key's position. */
+ * Greek) still reach `Ctrl+0` or `Ctrl+B` through the key's position. Tab is matched by
+ * position too. */
 function physical(main: string, e: KeyboardEvent): boolean {
+  // WebKitGTK reports Shift+Tab as `ISO_Left_Tab`, whose `key` is not "Tab".
+  if (main === "Tab") return e.code === "Tab";
   if (/^[0-9]$/.test(main)) return e.code === `Digit${main}` || e.code === `Numpad${main}`;
   return /^[a-z]$/i.test(main) && !/^[a-z]$/i.test(e.key) && e.code === `Key${main.toUpperCase()}`;
 }

@@ -68,5 +68,16 @@ describe("keyboard shortcuts", () => {
     expect(active()).toBe("c.md");
     press(true);
     expect(active()).toBe("b.md");
+    // WebKitGTK: Shift+Tab arrives as ISO_Left_Tab, so `key` is not "Tab"; `code` still is.
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Unidentified",
+        code: "Tab",
+        ctrlKey: true,
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+    expect(active()).toBe("a.md");
   });
 });
