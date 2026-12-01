@@ -209,8 +209,10 @@ show();
 # page fetches them itself and recounts with github_counts()'s rules. On any failure (offline,
 # rate limit) the saved numbers stay.
 LIVE_JS = """
-fetch("https://api.github.com/repos/%(repo)s/releases?per_page=100")
+const page = n => fetch(`https://api.github.com/repos/%(repo)s/releases?per_page=100&page=${n}`)
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(b => b.length < 100 ? b : page(n + 1).then(rest => b.concat(rest)));
+page(1)
   .then(rels => {
     const P = %(platforms)s, PIPE = %(pipeline)s;
     let downloads = 0, checks = 0, latest = null;
@@ -236,7 +238,7 @@ fetch("https://api.github.com/repos/%(repo)s/releases?per_page=100")
     };
     set("downloads", downloads);
     set("checks", checks);
-    if (latest) set("latest", latest[1], latest[0] + " downloads");
+    set("latest", latest ? latest[1] : 0, (latest ? latest[0] : "Latest") + " downloads");
     document.getElementById("updated").textContent =
       "GitHub downloads live · Snap and traffic updated %(today)s";
   })
