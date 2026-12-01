@@ -23,12 +23,22 @@ layout:
   /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1:
     bind: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1
 
+# A second launch (a file opened from the file manager) hands its files to the running window
+# over this D-Bus name, the single-instance plugin's. Without the slot, confinement refuses
+# the name and every launch opens its own window. Follows the Tauri identifier, not the snap name.
+slots:
+  nacho-viewer-single-instance:
+    interface: dbus
+    bus: session
+    name: io.github.nuncaeslupus.NachoViewer.SingleInstance
+
 apps:
   nacho-viewer:
     command: usr/bin/nacho-viewer
     desktop: usr/share/applications/nacho-viewer.desktop
     extensions: [gnome]
     plugs: [home, removable-media, network]
+    slots: [nacho-viewer-single-instance]
 
 parts:
   nacho-viewer:
