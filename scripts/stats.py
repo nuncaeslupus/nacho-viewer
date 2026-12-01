@@ -204,6 +204,55 @@ show();
 """
 
 
+# GitHub starts scheduled runs only when it has spare capacity: here most are dropped and the
+# rest arrive hours late, so the saved page can be a day old. Release counts are public, so the
+# page fetches them itself and recounts with github_counts()'s rules. On any failure (offline,
+# rate limit) the saved numbers stay.
+LIVE_JS = """
+fetch("https://api.github.com/repos/%(repo)s/releases?per_page=100")
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rels => {
+    const P = %(platforms)s, PIPE = %(pipeline)s;
+    let downloads = 0, checks = 0, latest = null;
+    rels.sort((a, b) => (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at));
+    for (const rel of rels) {
+      const row = {};
+      for (const a of rel.assets) {
+        const n = Math.max(0, a.download_count - 1);
+        const p = P.find(([, ends]) => ends.some(e => a.name.endsWith(e)));
+        if (a.name === "latest.json") checks += n;
+        else if (p) row[p[0]] = (row[p[0]] || 0) + n;
+      }
+      if (!rel.prerelease) for (const [p, n] of Object.entries(PIPE)) row[p] = Math.max(0, (row[p] || 0) - n);
+      const sum = Object.values(row).reduce((x, y) => x + y, 0);
+      downloads += sum;
+      if (!latest && !rel.tag_name.includes("-")) latest = [rel.tag_name, sum];
+    }
+    const set = (key, n, label) => {
+      const t = document.querySelector(`[data-live="${key}"]`);
+      if (!t) return;
+      t.querySelector("b").textContent = n;
+      if (label) t.querySelector("span").textContent = label;
+    };
+    set("downloads", downloads);
+    set("checks", checks);
+    if (latest) set("latest", latest[1], latest[0] + " downloads");
+    document.getElementById("updated").textContent =
+      "GitHub downloads live · Snap and traffic updated %(today)s";
+  })
+  .catch(() => {});
+"""
+
+
+def live_js(today):
+    return LIVE_JS % {
+        "repo": REPO,
+        "platforms": json.dumps([[p, list(e)] for p, e in PLATFORMS]),
+        "pipeline": json.dumps(PIPELINE),
+        "today": today,
+    }
+
+
 def esc(x):
     return html.escape(str(x))
 
@@ -275,7 +324,12 @@ def card(title, body, wide=False):
 
 
 def kpi_group(title, items, tab):
-    tiles = "".join(f'<div class="kpi"><b>{esc(n)}</b><span>{esc(t)}</span></div>' for n, t in items)
+    """items: (number, label) or (number, label, key that LIVE_JS refreshes)."""
+    tiles = "".join(
+        f'<div class="kpi"{f" data-live={chr(34)}{i[2]}{chr(34)}" if len(i) > 2 else ""}>'
+        f'<b>{esc(i[0])}</b><span>{esc(i[1])}</span></div>'
+        for i in items
+    )
     return (
         f'<a class="card group" href="#{tab}"><h2>{esc(title)}</h2>'
         f'<div class="kpis">{tiles}</div><span class="more">Details →</span></a>'
@@ -333,9 +387,9 @@ def render(today, counts, totals, snap, snap_total, rows, fields, visits=None):
 
     overview = [
         kpi_group("GitHub downloads", [
-            (sum(totals[p] for p in names), "Downloads"),
-            (totals["Update checks"], "Update checks"),
-            (sum(stable[latest][p] for p in names) if latest else 0, f"{latest or 'Latest'} downloads"),
+            (sum(totals[p] for p in names), "Downloads", "downloads"),
+            (totals["Update checks"], "Update checks", "checks"),
+            (sum(stable[latest][p] for p in names) if latest else 0, f"{latest or 'Latest'} downloads", "latest"),
         ], "github"),
         kpi_group("Snap Store", [(na if snap_total is None else snap_total, "Devices now")], "snap"),
         kpi_group("GitHub repository", [(visitors, "Page views, 14 days")], "traffic"),
@@ -367,12 +421,12 @@ def render(today, counts, totals, snap, snap_total, rows, fields, visits=None):
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>Nacho Viewer stats</title><style>{CSS}</style><main>"
-        f'<h1>Nacho Viewer stats</h1><p class="sub">Updated {today} · refreshed daily</p>'
+        f'<h1>Nacho Viewer stats</h1><p class="sub" id="updated">Updated {today}</p>'
         f'<nav role="tablist">{nav}</nav>{panels}'
         "<footer>The apt repo has no download counts, and the app sends no telemetry. Data: "
         '<a href="history.csv">history.csv</a> · <a href="traffic.csv">traffic.csv</a> · '
         f'<a href="referrers.csv">referrers.csv</a></footer></main><div id="tip"></div>'
-        f"<script>{TIP_JS}{TABS_JS}</script></html>"
+        f"<script>{TIP_JS}{TABS_JS}{live_js(today)}</script></html>"
     )
 
 
