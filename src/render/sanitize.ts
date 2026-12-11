@@ -73,5 +73,11 @@ export function sanitize(html: string, policy?: ImagePolicy): string {
 
 /** `sanitize`, as nodes ready to insert rather than a string to parse again. */
 export function sanitizeFragment(html: string, policy?: ImagePolicy): DocumentFragment {
-  return withPolicy(policy, () => purify.sanitize(html, { ...CONFIG, RETURN_DOM_FRAGMENT: true }));
+  // DOMPurify 3.5 types the fragment as nullable; an empty fragment is the safe fallback.
+  return withPolicy(
+    policy,
+    () =>
+      purify.sanitize(html, { ...CONFIG, RETURN_DOM_FRAGMENT: true }) ??
+      document.createDocumentFragment(),
+  );
 }
