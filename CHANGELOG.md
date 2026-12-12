@@ -5,6 +5,7 @@ Notable changes per release. The full list is on
 
 ## Unreleased
 
+- Internal: Biome security rules enforced and a fuzz test for the Markdown renderer and sanitiser.
 - Zoom in shows as Ctrl++ and answers to Ctrl++, Ctrl+= and the keypad +.
 - Ctrl+digit and Ctrl+letter shortcuts also work on AZERTY and non-Latin keyboard layouts.
 - Snap: opening a file from the file manager while the app runs opens it as a tab in that window instead of a new window.

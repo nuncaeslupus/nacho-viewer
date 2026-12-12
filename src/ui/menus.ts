@@ -132,6 +132,7 @@ export class Menus {
       more.setAttribute("aria-label", strings.moreUpdate);
     }
     const list = this.bar.querySelector(".menu");
+    // biome-ignore lint/security/noSecrets: CSS attribute selector, not a credential
     const offered = list?.querySelector('[data-action="update"]');
     if (offered) offered.textContent = strings.restartToUpdate(version);
     if (!list || offered) return;
