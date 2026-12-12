@@ -14,11 +14,12 @@ on:
 concurrency:
   group: gh-pages
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   stats:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

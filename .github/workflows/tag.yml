@@ -12,12 +12,13 @@ on:
         description: Tag to push, e.g. v0.1.0-rc.1 (must match the configs' version)
         required: true
 
-permissions:
-  contents: write
-  actions: write
+permissions: {}
 
 jobs:
   tag:
+    permissions:
+      contents: write
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
