@@ -1,0 +1,17 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Nacho Viewer",
+  "description": "A free, open-source Tauri desktop viewer that shows Markdown files as a well-typeset document, for Linux, Windows and macOS.",
+  "folders": ["docs"],
+  "excludeFolders": [
+    "e2e",
+    "node_modules",
+    "src-tauri/target",
+    "src-tauri/tests",
+    "docs/fixtures",
+    "claude-arsenal",
+    "arsenal",
+    "status",
+    "site"
+  ]
+}

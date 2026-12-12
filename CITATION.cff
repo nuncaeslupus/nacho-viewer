@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Nacho Viewer"
+abstract: "A free, open-source Markdown viewer for Linux, Windows and macOS that reads like a well-typeset document."
+authors:
+  - alias: nuncaeslupus
+repository-code: "https://github.com/nuncaeslupus/nacho-viewer"
+url: "https://nuncaeslupus.github.io/nacho-viewer/"
+license: MIT
+version: 0.1.8
+date-released: "2026-11-25"
