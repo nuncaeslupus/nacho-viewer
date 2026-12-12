@@ -24,3 +24,9 @@ If you have a fix, describe it in an issue. A snippet or a diff pasted into the
 issue is fine, and if it is used you will be credited in the commit.
 
 This may change as the project grows; this file will say so when it does.
+
+## Secure development
+
+- `biome check` runs Biome's `security` rule group at error level; `noSecrets` is off for locale files, tests and key-binding tables (translations and shortcuts trip its entropy check), and each other suppression is a `biome-ignore` with a reason.
+- `src/render/fuzz.test.ts` feeds arbitrary Markdown to the renderer with `fast-check`: it must not throw, chunked and whole renders must agree, and sanitised output must hold no script, event handler or `javascript:` URL.
+- Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), never in a public issue.

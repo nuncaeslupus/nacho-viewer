@@ -970,6 +970,7 @@ export class Shell {
     else html.dataset.theme = this.theme;
     html.dataset.style = this.style;
     this.view.style.setProperty("--zoom", String(this.zoom / 100));
+    // biome-ignore lint/security/noSecrets: CSS attribute selector, not a credential
     for (const el of this.root.querySelectorAll('[data-action="wideSheet"]')) {
       if (el.getAttribute("role") === "menuitemcheckbox") {
         el.setAttribute("aria-checked", String(this.wide));

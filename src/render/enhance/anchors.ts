@@ -47,6 +47,7 @@ export class Anchors {
 
   link(root: ParentNode): void {
     const ids = new Set([...root.querySelectorAll("[id]")].map((el) => el.id));
+    // biome-ignore lint/security/noSecrets: CSS attribute selector, not a credential
     for (const a of root.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
       const fragment = decode(a.getAttribute("href")?.slice(1) ?? "");
       if (!fragment.startsWith(ID_PREFIX) && ids.has(ID_PREFIX + fragment)) {
