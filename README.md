@@ -1,6 +1,8 @@
 # Nacho Viewer
 
 [![CI](https://github.com/nuncaeslupus/nacho-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/nuncaeslupus/nacho-viewer/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/nuncaeslupus/nacho-viewer/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/nacho-viewer)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/nuncaeslupus/nacho-viewer)
 [![Release](https://img.shields.io/github/v/release/nuncaeslupus/nacho-viewer?include_prereleases&sort=semver)](https://github.com/nuncaeslupus/nacho-viewer/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-nuncaeslupus.github.io-d9822b)](https://nuncaeslupus.github.io/nacho-viewer/)
@@ -34,6 +36,16 @@ pages come next; it stays a viewer, not an editor.
   <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/screenshot-light.png" width="49%" alt="Nacho Viewer in light mode: two tabs, the toolbar, and a document with a tip, a numbered list, a table and code set on a paper sheet">
   <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/screenshot-dark.png" width="49%" alt="The same document in dark mode">
 </p>
+
+## Why this, not X
+
+| If you want | Pick | Why |
+| --- | --- | --- |
+| Read `.md` files as a typeset document, then print or export to PDF | **Nacho Viewer** | A read-only viewer with a paper-sheet view, GFM, math, Mermaid, tabs, outline and live reload; no editing UI to get in the way |
+| To write and edit Markdown | [Typora](https://typora.io/), [Obsidian](https://obsidian.md/) or [VS Code](https://code.visualstudio.com/) | They are editors; Nacho Viewer deliberately is not |
+| A knowledge base of linked notes | [Obsidian](https://obsidian.md/) | Vaults, plugins and graph tools are outside this viewer's scope |
+| A quick look inside a code editor | VS Code's built-in preview | Already installed for many people; Nacho Viewer is a separate, lighter window just for reading |
+| Rendering in a browser or on GitHub | A browser or GitHub itself | Fine for one-off reads; Nacho Viewer adds a desktop app with tabs and live reload for local files |
 
 ## Install
 
