@@ -1,7 +1,7 @@
 # Nacho Viewer
 
 [![CI](https://github.com/nuncaeslupus/nacho-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/nuncaeslupus/nacho-viewer/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/nuncaeslupus/nacho-viewer/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/nacho-viewer)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nuncaeslupus/nacho-viewer/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/nacho-viewer)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18047/badge)](https://www.bestpractices.dev/projects/18047)
 [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/nuncaeslupus/nacho-viewer)
 [![Context7](https://img.shields.io/badge/Context7-docs-0a7cff)](https://context7.com/nuncaeslupus/nacho-viewer)

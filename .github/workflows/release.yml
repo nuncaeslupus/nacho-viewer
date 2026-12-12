@@ -12,12 +12,13 @@ on:
 concurrency:
   group: release-${{ github.ref }}
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   # One draft created up front, so the parallel builds upload into it instead of racing to create it.
   draft:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -122,6 +123,8 @@ jobs:
 
   # Fails when any bundle is missing; the size table goes to the job summary.
   assets:
+    permissions:
+      contents: write
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
