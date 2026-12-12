@@ -6,6 +6,7 @@ winget (it fetches the installers). The apt repo serves its own copy and has no 
 installs come from `snapcraft metrics` JSON, when the store credentials allow it.
 """
 
+import base64
 import csv
 import datetime
 import html
@@ -14,6 +15,7 @@ import os
 import sys
 import urllib.request
 
+ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "icon.svg")
 REPO = os.environ.get("GITHUB_REPOSITORY", "nuncaeslupus/nacho-viewer")
 PLATFORMS = [
     ("Windows", (".msi", "-setup.exe")),
@@ -338,6 +340,12 @@ def kpi_group(title, items, tab):
     )
 
 
+def favicon():
+    """The app icon, inlined so the page needs no second file."""
+    with open(ICON, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
+
 def render(today, counts, totals, snap, snap_total, rows, fields, visits=None):
     """One overview tab of headline numbers, then one tab per data source; nothing mixes sources."""
     names = [p for p, _ in PLATFORMS]
@@ -422,6 +430,7 @@ def render(today, counts, totals, snap, snap_total, rows, fields, visits=None):
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{favicon()}">'
         f"<title>Nacho Viewer stats</title><style>{CSS}</style><main>"
         f'<h1>Nacho Viewer stats</h1><p class="sub" id="updated">Updated {today}</p>'
         f'<nav role="tablist">{nav}</nav>{panels}'
