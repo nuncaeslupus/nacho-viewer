@@ -1,21 +1,5 @@
 Package: nacho-viewer
 Architecture: amd64
-Version: 0.1.4
-Priority: optional
-Maintainer: nuncaeslupus
-Installed-Size: 27983
-Depends: libwebkit2gtk-4.1-0, libgtk-3-0
-Filename: pool/nacho-viewer_0.1.4_amd64.deb
-Size: 11966412
-MD5sum: a5ae594008df6ed036b0996c1e28c844
-SHA1: 55dff34304be2a836bfea28be5b2e130c3fae059
-SHA256: b305d8d5e83bb8a164c1fab878ff8619135bba244c0f761d86b9431f88647e32
-SHA512: cda2b3b2f5adbff436232b384e4f5ecbbfc803084bff3c257d08eb7810657700d999f4829402868b74dff44b8f1f69c3e9224d73f3c7a3f1fab7cbd8683bc151
-Description: A Markdown viewer that reads like a well-typeset document
- (none)
-
-Package: nacho-viewer
-Architecture: amd64
 Version: 0.1.5
 Priority: optional
 Maintainer: nuncaeslupus
@@ -75,6 +59,22 @@ MD5sum: 1a8ca143471eccb903d976793bb52075
 SHA1: d7bde159f7d545d3af5cb1509ed7bd0558e8fc07
 SHA256: 745e2a8cd6087212b82ca501106612dd363be0e0ac42aef8ad733bdeb5d3fff5
 SHA512: 7325665a2c02e95d531271144a45254b3bcb165ff99a96ee5347efcf37af1ea90052bf36f697657fbc0b2aba91fa9749d1ab33fb4543e1b6665161306d1bd0e9
+Description: A Markdown viewer that reads like a well-typeset document
+ (none)
+
+Package: nacho-viewer
+Architecture: amd64
+Version: 0.1.9
+Priority: optional
+Maintainer: nuncaeslupus
+Installed-Size: 28243
+Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/nacho-viewer_0.1.9_amd64.deb
+Size: 12049090
+MD5sum: 9092f0962811f82a793432f74ef91e4f
+SHA1: 7616537817d50157650dd71c594641af6d9615aa
+SHA256: c89c1e04d141ff65701885ec3857335e14097c9d049dbe2f73f94ca48e323bc6
+SHA512: 1aef2e18f7a75e16b5fe8f7bbb64550e560ea522ad1d89532d83a167c0f4197c67cd6cdc3748a272dd3e36dba72373ef9b8a9ebbc3c1c6ad2ef3fcccfb283414
 Description: A Markdown viewer that reads like a well-typeset document
  (none)
 
