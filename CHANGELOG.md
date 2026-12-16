@@ -3,8 +3,10 @@
 Notable changes per release. The full list is on
 [GitHub Releases](https://github.com/nuncaeslupus/nacho-viewer/releases).
 
-## Unreleased
+## 0.1.9 — 2026-12-15
 
+- Ctrl+Shift+Tab switches to the previous tab on Linux.
+- Images over http fall back correctly, a newer config file is kept instead of overwritten, and PDF previews use their own cache folder.
 - Internal: Biome security rules enforced and a fuzz test for the Markdown renderer and sanitiser.
 - Zoom in shows as Ctrl++ and answers to Ctrl++, Ctrl+= and the keypad +.
 - Ctrl+digit and Ctrl+letter shortcuts also work on AZERTY and non-Latin keyboard layouts.
