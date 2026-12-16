@@ -150,6 +150,7 @@ jobs:
       - if: ${{ !contains(github.ref_name, '-') }}
         run: gh workflow run channels.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$GITHUB_REF_NAME"
       - name: Re-record the README demo GIF
+        if: github.event_name != 'pull_request'
         # A release made with GITHUB_TOKEN fires no `release` event, so start demo.yml directly.
         env:
           GH_TOKEN: ${{ github.token }}
