@@ -26,7 +26,6 @@ jobs:
           REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
@@ -37,9 +36,11 @@ jobs:
               and ((.runner_name // "") == "")
               and ((.completed_at | fromdate) - (.started_at | fromdate) >= 600)) | .name] | join(",")')
           if [[ -z "$lost" ]]; then echo "No lost runner; nothing to do."; exit 0; fi
-          # Only the newest ci run for this branch is worth retrying.
+          # Only the newest ci run for this branch, at the attempt checked above, is worth retrying.
           latest=$(gh api -X GET "repos/$REPO/actions/workflows/ci.yml/runs" \
-            -f branch="$BRANCH" -f per_page=1 --jq '.workflow_runs[0].head_sha')
-          if [[ "$latest" != "$SHA" ]]; then echo "Superseded by $latest; not retrying."; exit 0; fi
+            -f branch="$BRANCH" -f per_page=1 --jq '.workflow_runs[0].id')
+          if [[ "$latest" != "$RUN" ]]; then echo "Superseded by run $latest; not retrying."; exit 0; fi
+          now=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.run_attempt')
+          if [[ "$now" != "$ATTEMPT" ]]; then echo "Attempt $now already started; not retrying."; exit 0; fi
           echo "::notice::Runner never came for: $lost. Re-running failed jobs (attempt $ATTEMPT)."
           gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
