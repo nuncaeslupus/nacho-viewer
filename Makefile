@@ -61,11 +61,12 @@ hero:
 	    kill -0 $$pid || exit 1; sleep 0.5; done; \
 	  node scripts/hero.mjs
 
-# The README demo GIF, demo/demo.gif: records the e2e build's in-memory shell (needs ffmpeg).
-demo: ## record the README demo GIF, demo/demo.gif
+# The README promo video, demo/demo.gif + demo/demo.mp4: real screenshots of the e2e build's
+# in-memory shell, then rendered by demo/promo.cjs (needs node, playwright, ffmpeg).
+demo: ## record the README promo video, demo/demo.gif and demo/demo.mp4
 	npm ci
-	npx playwright install --with-deps chromium
-	node demo/record.mjs
+	node demo/shots.mjs
+	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 800
 
 update-skills:
 	git subtree pull --prefix .claude/skills https://github.com/nuncaeslupus/my-skills.git main --squash

@@ -33,3 +33,5 @@ __pycache__/
 
 # Recorded by `make demo`, published to the `demo` branch
 demo/demo.gif
+demo/demo.mp4
+demo/build/
