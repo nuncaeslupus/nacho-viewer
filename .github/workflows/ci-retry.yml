@@ -1,0 +1,45 @@
+name: ci retry
+
+# GitHub's hosted macOS runners are sometimes never assigned: the macos job sits queued, then is
+# cancelled about 15 minutes later with no steps run and no runner name. That leaves the PR red
+# for nothing. When a ci run ends that way, re-run its failed jobs, up to two retries per run.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: >-
+      contains(fromJSON('["cancelled","failure"]'), github.event.workflow_run.conclusion) &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Re-run a ci run whose runner never came
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          # A lost runner: cancelled, no steps, no runner, after 10+ minutes in the queue. A run
+          # superseded by a newer push is cancelled at once, so the wait tells the two apart.
+          lost=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --jq '
+            [.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0
+              and ((.runner_name // "") == "")
+              and ((.completed_at | fromdate) - (.started_at | fromdate) >= 600)) | .name] | join(",")')
+          if [[ -z "$lost" ]]; then echo "No lost runner; nothing to do."; exit 0; fi
+          # Only the newest ci run for this branch is worth retrying.
+          latest=$(gh api -X GET "repos/$REPO/actions/workflows/ci.yml/runs" \
+            -f branch="$BRANCH" -f per_page=1 --jq '.workflow_runs[0].head_sha')
+          if [[ "$latest" != "$SHA" ]]; then echo "Superseded by $latest; not retrying."; exit 0; fi
+          echo "::notice::Runner never came for: $lost. Re-running failed jobs (attempt $ATTEMPT)."
+          gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
