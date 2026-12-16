@@ -1,4 +1,4 @@
-.PHONY: sync dev dev-icon dist build lint format test clean hero update-skills
+.PHONY: sync dev dev-icon dist build lint format test clean hero update-skills demo
 
 CARGO = cd src-tauri && cargo
 
@@ -60,6 +60,13 @@ hero:
 	  until curl -sf -o /dev/null http://localhost:4199/e2e/shell.html; do \
 	    kill -0 $$pid || exit 1; sleep 0.5; done; \
 	  node scripts/hero.mjs
+
+# The README promo video, demo/demo.gif + demo/demo.mp4: real screenshots of the e2e build's
+# in-memory shell, then rendered by demo/promo.cjs (needs node, playwright, ffmpeg).
+demo: ## record the README promo video, demo/demo.gif and demo/demo.mp4
+	npm ci
+	node demo/shots.mjs
+	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 800
 
 update-skills:
 	git subtree pull --prefix .claude/skills https://github.com/nuncaeslupus/my-skills.git main --squash

@@ -29,9 +29,20 @@ const demo = [
   "Einstein's famous result, $E = mc^2$, sits inline with the text.",
 ].join("\n\n");
 
+// `?demo&wide`: the demo page with a table wider than the book column, for the stretch demo.
+const wideTable = [
+  "# Typefaces at a glance",
+  "Four faces that set a page well, side by side. A wide table is where the sheet's width matters.",
+  "| Typeface | Designer | Year | Style | Best for | Weights | Licence |\n| --- | --- | --- | --- | --- | --- | --- |\n| EB Garamond | Georg Duffner | 2010 | Old-style serif | Long-form reading | 400 to 800 | OFL |\n| Source Serif 4 | Frank Grießhammer | 2014 | Transitional serif | Documents, print | 200 to 900 | OFL |\n| Figtree | Erik Kennedy | 2022 | Geometric sans | Interface labels | 300 to 900 | OFL |\n| JetBrains Mono | JetBrains | 2020 | Monospace | Code blocks | 100 to 800 | OFL |",
+  "A table like this one is wider than a book column, so the sheet can stretch to fill the window.",
+].join("\n\n");
+
 const params = new URLSearchParams(location.search);
 const files: Record<string, string> = params.has("demo")
-  ? { "/home/you/notes/README.md": "# Readme\n", "/home/you/notes/field-notes.md": demo }
+  ? {
+      "/home/you/notes/README.md": "# Readme\n",
+      "/home/you/notes/field-notes.md": params.has("wide") ? wideTable : demo,
+    }
   : params.has("big")
     ? {
         "/e2e/find.md": `[Other](other.md)\n\n${bigDocument(1024 * 1024)}`,
