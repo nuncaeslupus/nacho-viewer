@@ -112,7 +112,7 @@
    "type": "outro",
    "dur": 4.5,
    "text": "Read it <span class=\"hl\">beautifully</span>.",
-   "sub": "Free and open source. Free as in tortilla chips.",
+   "sub": "Free and open source, for Linux, macOS and Windows.",
    "cmd": "brew install --cask nuncaeslupus/tap/nacho-viewer",
    "url": "github.com/nuncaeslupus/nacho-viewer"
   }
