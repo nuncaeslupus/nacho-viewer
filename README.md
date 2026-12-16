@@ -21,6 +21,8 @@
 that makes `.md` files read like a well-typeset document instead of plain text. Images and PDF
 pages come next; it stays a viewer, not an editor.
 
+<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/demo/demo.gif" alt="Nacho Viewer opening a Markdown note as a typeset page, scrolling through a table, code and math, searching the text, and switching to dark" width="820"></p>
+
 > Status: building v1. The specification is [`status/specification.md`](status/specification.md) and
 > the task plan [`status/plan.md`](status/plan.md). `make dev` runs the app; `make lint test` is the gate.
 

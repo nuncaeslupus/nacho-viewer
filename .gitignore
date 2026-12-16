@@ -30,3 +30,6 @@ dist-e2e/
 test-results/
 playwright-report/
 __pycache__/
+
+# Recorded by `make demo`, published to the `demo` branch
+demo/demo.gif
