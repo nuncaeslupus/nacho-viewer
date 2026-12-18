@@ -18,15 +18,17 @@ fn bus_name() -> String {
     )
 }
 
+// The Snap Store holds any upload that declares a session-bus dbus slot for manual review,
+// so 0.1.10 ships the Snap without it (a second launch opens its own window there). When the
+// store approves the slot, put it back in snapcraft.yaml and turn this into the check that the
+// slot names the bus name above.
 #[test]
-fn test_snap_owns_single_instance_bus_name() {
+fn test_snap_declares_no_dbus_slot_until_store_approval() {
     let snap = repo_file("snap/snapcraft.yaml");
-    let name = bus_name();
     assert!(
-        snap.lines().any(|l| l.trim() == format!("name: {name}")),
-        "snap/snapcraft.yaml needs a dbus slot named {name}"
+        !snap.contains("interface: dbus"),
+        "a dbus slot needs Snap Store approval first; see the comment above"
     );
-    assert!(snap.contains("interface: dbus") && snap.contains("bus: session"));
 }
 
 #[test]
