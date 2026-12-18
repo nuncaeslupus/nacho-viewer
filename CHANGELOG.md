@@ -3,6 +3,10 @@
 Notable changes per release. The full list is on
 [GitHub Releases](https://github.com/nuncaeslupus/nacho-viewer/releases).
 
+## 0.1.10 — 2026-12-18
+
+- Snap: files opened from the file manager open in a new window again while the Snap Store reviews the D-Bus name this needs.
+
 ## 0.1.9 — 2026-12-15
 
 - Ctrl+Shift+Tab switches to the previous tab on Linux.
