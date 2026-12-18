@@ -61,12 +61,11 @@ hero:
 	    kill -0 $$pid || exit 1; sleep 0.5; done; \
 	  node scripts/hero.mjs
 
-# The README promo video, demo/demo.gif + demo/demo.mp4: real screenshots of the e2e build's
-# in-memory shell, then rendered by demo/promo.cjs (needs node, playwright, ffmpeg).
-demo: ## record the README promo video, demo/demo.gif and demo/demo.mp4
-	npm ci
-	node demo/shots.mjs
-	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 800
+# The README promo video, demo/demo.gif: demo/board.yaml rendered by reelspec
+# (needs uv, Chromium and ffmpeg). REELSPEC picks the reelspec source.
+REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec
+demo: ## render the README promo video, demo/demo.gif
+	uvx --from $(REELSPEC) reelspec render demo/board.yaml --format gif -o demo/demo
 
 update-skills:
 	git subtree pull --prefix .claude/skills https://github.com/nuncaeslupus/my-skills.git main --squash
