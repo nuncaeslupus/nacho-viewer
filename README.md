@@ -41,16 +41,6 @@ pages come next; it stays a viewer, not an editor.
   <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/screenshot-dark.png" width="49%" alt="The same document in dark mode">
 </p>
 
-## Why this, not X
-
-| If you want | Pick | Why |
-| --- | --- | --- |
-| Read `.md` files as a typeset document, then print or export to PDF | **Nacho Viewer** | A read-only viewer with a paper-sheet view, GFM, math, Mermaid, tabs, outline and live reload; no editing UI to get in the way |
-| To write and edit Markdown | [Typora](https://typora.io/), [Obsidian](https://obsidian.md/) or [VS Code](https://code.visualstudio.com/) | They are editors; Nacho Viewer deliberately is not |
-| A knowledge base of linked notes | [Obsidian](https://obsidian.md/) | Vaults, plugins and graph tools are outside this viewer's scope |
-| A quick look inside a code editor | VS Code's built-in preview | Already installed for many people; Nacho Viewer is a separate, lighter window just for reading |
-| Rendering in a browser or on GitHub | A browser or GitHub itself | Fine for one-off reads; Nacho Viewer adds a desktop app with tabs and live reload for local files |
-
 ## Install
 
 Every release is on [GitHub Releases](https://github.com/nuncaeslupus/nacho-viewer/releases). The
@@ -91,6 +81,16 @@ repository's release workflow, from tagged sources, and releases after v0.1.8 ca
 provenance attestations you can check with `gh attestation verify <file> --repo nuncaeslupus/nacho-viewer`.
 
 **Privacy:** this program does not transfer any information to other networked systems unless the user asks it to. The one exception is the update check, which asks GitHub Releases whether a newer version exists.
+
+## Why this, not X
+
+| If you want | Pick | Why |
+| --- | --- | --- |
+| Read `.md` files as a typeset document, then print or export to PDF | **Nacho Viewer** | A read-only viewer with a paper-sheet view, GFM, math, Mermaid, tabs, outline and live reload; no editing UI to get in the way |
+| To write and edit Markdown | [Typora](https://typora.io/), [Obsidian](https://obsidian.md/) or [VS Code](https://code.visualstudio.com/) | They are editors; Nacho Viewer deliberately is not |
+| A knowledge base of linked notes | [Obsidian](https://obsidian.md/) | Vaults, plugins and graph tools are outside this viewer's scope |
+| A quick look inside a code editor | VS Code's built-in preview | Already installed for many people; Nacho Viewer is a separate, lighter window just for reading |
+| Rendering in a browser or on GitHub | A browser or GitHub itself | Fine for one-off reads; Nacho Viewer adds a desktop app with tabs and live reload for local files |
 
 ## Related projects
 
