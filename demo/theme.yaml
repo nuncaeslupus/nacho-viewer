@@ -1,0 +1,19 @@
+# Imported by `reelspec brand import` from nacho-tokens.css; check it with a board.
+name: theme
+extends: default
+palette:
+  bg: '#17140f'
+  ink: '#f3e9d2'
+  accent: '#e8742a'
+  panel: '#211c15'
+  dim: '#a89a82'
+brand:
+  lock:
+  - palette
+  - fonts
+  allow:
+  - bg
+  - transition
+  - pace
+  - layout
+  - motion
