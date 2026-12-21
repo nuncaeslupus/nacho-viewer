@@ -19,9 +19,10 @@ Esta guía tiene tres partes:
 
 ### Abrir un documento
 
-- Pulsa <kbd>Ctrl</kbd>+<kbd>O</kbd>, o el **+** junto a las pestañas.
+- Pulsa <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Pulsa <kbd>Ctrl</kbd>+<kbd>T</kbd> o <kbd>Ctrl</kbd>+<kbd>N</kbd>, o el **+** junto a las pestañas, para abrir la página de inicio en una pestaña nueva.
 - Suelta un archivo `.md` o `.markdown` sobre la ventana.
-- Elige uno de los archivos recientes de la página de inicio. La **×** junto a un archivo lo quita de la lista.
+- Elige uno de los archivos recientes de la página de inicio. La carpeta junto a cada nombre distingue los archivos con el mismo nombre. La **×** junto a un archivo lo quita de la lista.
 - Abre un archivo Markdown desde tu gestor de archivos con Nacho Viewer.
 
 Cada documento tiene su propia pestaña. Haz clic derecho en una pestaña para **Copiar ruta** y para mostrar el archivo en tu

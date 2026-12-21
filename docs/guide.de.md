@@ -19,9 +19,10 @@ Dieses Handbuch hat drei Teile:
 
 ### Ein Dokument öffnen
 
-- Drücke <kbd>Ctrl</kbd>+<kbd>O</kbd> oder das **+** neben den Tabs.
+- Drücke <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Drücke <kbd>Ctrl</kbd>+<kbd>T</kbd> oder <kbd>Ctrl</kbd>+<kbd>N</kbd> oder das **+** neben den Tabs, um die Startseite in einem neuen Tab zu öffnen.
 - Ziehe eine `.md`- oder `.markdown`-Datei auf das Fenster.
-- Wähle auf der Startseite eine der zuletzt geöffneten Dateien. Das **×** neben einer Datei entfernt sie aus der Liste.
+- Wähle auf der Startseite eine der zuletzt geöffneten Dateien. Der Ordner neben jedem Namen unterscheidet gleichnamige Dateien. Das **×** neben einer Datei entfernt sie aus der Liste.
 - Öffne eine Markdown-Datei in deinem Dateimanager mit Nacho Viewer.
 
 Jedes Dokument hat einen eigenen Tab. Mit Rechtsklick auf einen Tab findest du **Pfad kopieren** und kannst die Datei im

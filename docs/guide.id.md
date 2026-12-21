@@ -18,9 +18,10 @@ Panduan ini terdiri dari tiga bagian:
 
 ### Membuka dokumen
 
-- Tekan <kbd>Ctrl</kbd>+<kbd>O</kbd>, atau **+** di samping tab.
+- Tekan <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Tekan <kbd>Ctrl</kbd>+<kbd>T</kbd> atau <kbd>Ctrl</kbd>+<kbd>N</kbd>, atau **+** di samping tab, untuk membuka halaman awal di tab baru.
 - Jatuhkan berkas `.md` atau `.markdown` ke jendela.
-- Pilih salah satu berkas terbaru di halaman awal. **×** di samping berkas menghapusnya dari daftar.
+- Pilih salah satu berkas terbaru di halaman awal. Folder di samping setiap nama membedakan berkas dengan nama yang sama. **×** di samping berkas menghapusnya dari daftar.
 - Buka berkas Markdown dari pengelola berkas Anda dengan Nacho Viewer.
 
 Setiap dokumen punya tab sendiri. Klik kanan sebuah tab untuk **Salin jalur** dan untuk menampilkan berkas di pengelola berkas Anda.

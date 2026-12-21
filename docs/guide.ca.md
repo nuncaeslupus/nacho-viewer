@@ -19,9 +19,10 @@ Aquesta guia té tres parts:
 
 ### Obrir un document
 
-- Prem <kbd>Ctrl</kbd>+<kbd>O</kbd>, o el **+** al costat de les pestanyes.
+- Prem <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Prem <kbd>Ctrl</kbd>+<kbd>T</kbd> o <kbd>Ctrl</kbd>+<kbd>N</kbd>, o el **+** al costat de les pestanyes, per obrir la pàgina d'inici en una pestanya nova.
 - Deixa anar un fitxer `.md` o `.markdown` sobre la finestra.
-- Tria un dels fitxers recents de la pàgina d'inici. La **×** al costat d'un fitxer el treu de la llista.
+- Tria un dels fitxers recents de la pàgina d'inici. La carpeta al costat de cada nom distingeix els fitxers amb el mateix nom. La **×** al costat d'un fitxer el treu de la llista.
 - Obre un fitxer Markdown des del teu gestor de fitxers amb Nacho Viewer.
 
 Cada document té la seva pròpia pestanya. Fes clic dret en una pestanya per a **Copia la ruta** i per mostrar el fitxer al teu
