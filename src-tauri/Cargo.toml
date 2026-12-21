@@ -33,7 +33,7 @@ zbus = { version = "5", default-features = false, features = ["async-io", "block
 # Export prints through WebView2 on Windows; the versions Tauri already links.
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
-windows-core = "0.101"
+windows-core = "0.62"
 
 # Export prints through WKWebView on macOS; the versions Tauri already links.
 [target.'cfg(target_os = "macos")'.dependencies]
