@@ -757,13 +757,16 @@ mark.find-match.current {
 }
 
 .recent-name {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .recent-dir {
+  flex: 1 1 0;
+  min-width: 6em;
   overflow: hidden;
   color: var(--muted, #666);
   font-size: 0.8125rem;

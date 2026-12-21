@@ -239,6 +239,11 @@ export class Shell {
       this.guidePath = guide;
     }
     await this.openPaths([...reopen.paths, ...(await this.backend.takeOpenFiles())]);
+    if (reopen.startTab) {
+      const was = this.active;
+      this.openStartTab();
+      if (reopen.startTab === "open" && was) this.activate(was);
+    }
     if (reopen.settings) this.openSettings();
     // After first paint, so the request cannot delay it; offline is no notice (D-31).
     this.backend.checkUpdate().catch(() => {});
@@ -300,6 +305,11 @@ export class Shell {
       guide: this.guidePath,
       settings: this.modal.current !== null,
       remoteDocs: [...this.remoteDocs],
+      startTab: !this.startTab
+        ? ("" as const)
+        : this.active
+          ? ("open" as const)
+          : ("active" as const),
     };
     keepReopen(reopen);
     this.reloadWindow();
@@ -336,8 +346,11 @@ export class Shell {
     const tab = last;
     // A file opened from the start tab takes its place.
     if (this.startTab && !this.active) {
-      if (added[0]) this.startTab.before(added[0].handle);
+      this.startTab.before(...added.map((t) => t.handle));
       this.dropStartTab();
+      // The file array follows the strip, so closing and reloading keep the shown order.
+      const strip = [...this.tabStrip.children];
+      this.tabs.sort((a, b) => strip.indexOf(a.handle) - strip.indexOf(b.handle));
     }
     this.activate(tab);
     await Promise.all(added.map((t) => this.load(t)));
@@ -990,7 +1003,13 @@ export class Shell {
     this.startTab?.classList.toggle("active", active === null);
     this.startTab?.setAttribute("aria-selected", String(active === null));
     this.empty.hidden = active !== null;
-    if (!active) this.drawEmpty();
+    if (!active) {
+      // A redraw while the start page shows (a tab behind it loaded) keeps the focused control.
+      const buttons = () => [...this.empty.querySelectorAll("button")];
+      const focused = buttons().indexOf(this.root.ownerDocument.activeElement as HTMLButtonElement);
+      this.drawEmpty();
+      if (focused >= 0) buttons()[focused]?.focus();
+    }
     this.root.ownerDocument.title = active
       ? strings.windowTitle(basename(pathOf(active)))
       : strings.appName;

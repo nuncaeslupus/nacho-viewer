@@ -8,10 +8,12 @@ export interface Reopen {
   guide: string;
   settings: boolean;
   remoteDocs: string[];
+  /** The start tab: "" none, "open" behind a file, "active" showing. */
+  startTab: "" | "open" | "active";
 }
 
 export function takeReopen(): Reopen {
-  const none = { paths: [], guide: "", settings: false, remoteDocs: [] };
+  const none = { paths: [], guide: "", settings: false, remoteDocs: [], startTab: "" as const };
   try {
     const saved = sessionStorage.getItem(REOPEN);
     sessionStorage.removeItem(REOPEN);

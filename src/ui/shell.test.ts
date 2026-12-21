@@ -164,6 +164,41 @@ describe("shell", () => {
     expect(root.querySelector(".tab.active .tab-label")?.getAttribute("title")).toBe("/x/a.md");
   });
 
+  it("test_start_tab_keeps_tab_order_and_survives_a_reload", async () => {
+    const files = { "/n/a.md": "# A", "/n/b.md": "# B", "/n/c.md": "# C" };
+    const { root, shell } = await open(files, ["/n/a.md"]);
+    const labels = () => [...root.querySelectorAll(".tabs .tab-label")].map((l) => l.textContent);
+    // A, Start; B opens behind it; C opens from it and takes its place.
+    press({ key: "t", ctrlKey: true });
+    click(root.querySelector(".tab-label"));
+    await shell.openPaths(["/n/b.md"]);
+    click(root.querySelector(".start-tab .tab-label"));
+    await shell.openPaths(["/n/c.md"]);
+    expect(labels()).toEqual(["a.md", "c.md", "b.md"]);
+    // Closing A lands on its neighbour in the strip.
+    click(root.querySelector(".tab-close"));
+    click(root.querySelector(".tab-close"));
+    expect(labels()).toEqual(["b.md"]);
+    // A reload (a new language, remote images) keeps the start tab and which tab showed.
+    sessionStorage.clear();
+    try {
+      press({ key: "t", ctrlKey: true });
+      (shell as unknown as { reloadReopening(): void }).reloadReopening();
+      const next = document.createElement("div");
+      document.body.replaceChildren(next);
+      const after = new Shell(next, fakeBackend(files, []).backend, () => {});
+      shells.push(after);
+      await after.start();
+      expect([...next.querySelectorAll(".tabs .tab-label")].map((l) => l.textContent)).toEqual([
+        "b.md",
+        strings.actions.newTab,
+      ]);
+      expect(next.querySelector(".tab.active")?.classList.contains("start-tab")).toBe(true);
+    } finally {
+      sessionStorage.clear();
+    }
+  });
+
   it("test_print_uses_the_cores_page_where_offered", async () => {
     const { root, state, backend } = await open({ "/n/notes.md": "# A" }, ["/n/notes.md"]);
     const browserPrint = vi.spyOn(window, "print").mockImplementation(() => {});
