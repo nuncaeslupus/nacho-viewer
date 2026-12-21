@@ -746,15 +746,31 @@ mark.find-match.current {
 }
 
 .recent-file {
-  overflow: hidden;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
   min-width: 0;
   padding: 4px 0;
   color: var(--ink, #222);
-  text-overflow: ellipsis;
+  text-align: left;
   white-space: nowrap;
 }
 
-.recent-file:hover {
+.recent-name {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-dir {
+  overflow: hidden;
+  color: var(--muted, #666);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+}
+
+.recent-file:hover .recent-name {
   text-decoration: underline;
 }
 

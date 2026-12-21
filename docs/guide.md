@@ -19,9 +19,10 @@ This guide has three parts:
 
 ### Open a document
 
-- Press <kbd>Ctrl</kbd>+<kbd>O</kbd>, or the **+** beside the tabs.
+- Press <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Press <kbd>Ctrl</kbd>+<kbd>T</kbd> or <kbd>Ctrl</kbd>+<kbd>N</kbd>, or the **+** beside the tabs, for the start page in a new tab.
 - Drop a `.md` or `.markdown` file on the window.
-- Pick one of the recent files on the start page. The **×** beside a file removes it from the list.
+- Pick one of the recent files on the start page; the folder beside each name tells apart files of the same name. The **×** beside a file removes it from the list.
 - Open a Markdown file from your file manager with Nacho Viewer.
 
 Each document has its own tab. Right-click a tab for **Copy path** and to show the file in your

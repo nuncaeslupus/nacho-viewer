@@ -10,6 +10,8 @@ export interface Action {
   icon?: string;
   /** e.g. `Ctrl+O`, `Alt+ArrowLeft`; matched against `KeyboardEvent.key`. */
   key: string;
+  /** A second key that does the same, not shown in menus (Ctrl+N for a new tab). */
+  alsoKey?: string;
   /** Acts on the active document, so it is disabled with none open. */
   needsDocument?: boolean;
   /** Shows a native dialog. Only actions the user explicitly asks for may (D-11). */
@@ -37,7 +39,7 @@ export const actions: Record<ActionId, Action> = {
     needsDocument: true,
     dialog: true,
   },
-  newTab: { id: "newTab", label: a.newTab, icon: i.newTab, key: "Ctrl+T" },
+  newTab: { id: "newTab", label: a.newTab, icon: i.newTab, key: "Ctrl+T", alsoKey: "Ctrl+N" },
   closeTab: {
     id: "closeTab",
     label: a.closeTab,

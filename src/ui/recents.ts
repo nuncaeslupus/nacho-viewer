@@ -10,6 +10,12 @@ export function withRecent(recent: string[], path: string): string[] {
   return [path, ...recent.filter((p) => p !== path)].slice(0, MAX_RECENT_FILES);
 }
 
+/** The folder `path` is in, as written: `/n/docs` for `/n/docs/a.md`. */
+export function folderOf(path: string): string {
+  const name = basename(path);
+  return path.slice(0, Math.max(0, path.length - name.length - 1)) || path.slice(0, 1);
+}
+
 export interface StartPageHost {
   /** The files the start page lists. */
   recentFiles(): string[];
@@ -29,7 +35,12 @@ export function drawEmpty(empty: HTMLElement, host: StartPageHost): void {
   const section = h("section", "recent");
   const list = h("ul");
   recent.forEach((path, index) => {
-    const item = userText("button", "recent-file", basename(path));
+    // The folder under the name tells apart files of the same name.
+    const item = userText("button", "recent-file", "");
+    item.append(
+      userText("span", "recent-name", basename(path)),
+      userText("span", "recent-dir", folderOf(path)),
+    );
     item.title = path;
     item.addEventListener("click", () => host.openPath(path));
     const remove = iconButton("recent-remove", strings.icons.closeTab);
