@@ -126,7 +126,7 @@ describe("shell", () => {
   });
 
   it("test_new_tab_shows_the_start_page_in_a_tab", async () => {
-    const { root, state } = await open(
+    const { root, shell, state } = await open(
       { "/n/a.md": "# A", "/x/a.md": "# A2" },
       ["/n/a.md"],
       (s) => {
@@ -152,6 +152,13 @@ describe("shell", () => {
     press({ key: "t", ctrlKey: true });
     expect(labels()).toEqual(["a.md", strings.actions.newTab]);
     expect(empty()?.hidden).toBe(false);
+    // A redraw keeps focus on the same file's button, though the list reorders.
+    root.querySelectorAll<HTMLElement>(".recent-file")[1]?.focus();
+    (shell as unknown as { saveRecent(r: string[]): void }).saveRecent(["/x/a.md", "/n/a.md"]);
+    (shell as unknown as { update(): void }).update();
+    expect(document.activeElement?.getAttribute("title")).toBe("/x/a.md");
+    (shell as unknown as { saveRecent(r: string[]): void }).saveRecent(["/n/a.md", "/x/a.md"]);
+    (shell as unknown as { update(): void }).update();
     // A file opened from it takes its place.
     click(root.querySelectorAll(".recent-file")[1] ?? null);
     for (let i = 0; i < 5; i++) await settle();

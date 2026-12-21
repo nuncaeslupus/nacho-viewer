@@ -1004,11 +1004,24 @@ export class Shell {
     this.startTab?.setAttribute("aria-selected", String(active === null));
     this.empty.hidden = active !== null;
     if (!active) {
-      // A redraw while the start page shows (a tab behind it loaded) keeps the focused control.
-      const buttons = () => [...this.empty.querySelectorAll("button")];
-      const focused = buttons().indexOf(this.root.ownerDocument.activeElement as HTMLButtonElement);
+      // A redraw while the start page shows (a tab behind it loaded) keeps the focused control:
+      // the same kind of button for the same file, since the list may have reordered.
+      const was = this.root.ownerDocument.activeElement;
+      const focused = was instanceof HTMLElement && this.empty.contains(was) ? was : null;
+      const path = focused?.closest("li")?.querySelector<HTMLElement>(".recent-file")?.title;
       this.drawEmpty();
-      if (focused >= 0) buttons()[focused]?.focus();
+      if (focused) {
+        const row = [...this.empty.querySelectorAll("li")].find(
+          (li) => li.querySelector<HTMLElement>(".recent-file")?.title === path,
+        );
+        const kind = `.${focused.classList[0]}`;
+        (
+          (path
+            ? row?.querySelector<HTMLElement>(kind)
+            : this.empty.querySelector<HTMLElement>(kind)) ??
+          this.empty.querySelector<HTMLElement>(".drop")
+        )?.focus();
+      }
     }
     this.root.ownerDocument.title = active
       ? strings.windowTitle(basename(pathOf(active)))
