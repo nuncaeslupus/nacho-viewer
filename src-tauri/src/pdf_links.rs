@@ -45,7 +45,7 @@ pub fn add(path: &Path, marks: &[crate::export::Mark]) -> Result<()> {
             let mut link = dictionary! {
                 "Type" => "Annot",
                 "Subtype" => "Link",
-                "Rect" => rect.map(Object::Real).to_vec(),
+                "Rect" => rect.map(|v| Object::Real(v.into())).to_vec(),
                 "Border" => vec![0.into(), 0.into(), 0.into()],
             };
             link.set(action.0, action.1.clone());
