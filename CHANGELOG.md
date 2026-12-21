@@ -3,6 +3,11 @@
 Notable changes per release. The full list is on
 [GitHub Releases](https://github.com/nuncaeslupus/nacho-viewer/releases).
 
+## 0.1.11 — 2026-12-21
+
+- Ctrl+T, Ctrl+N and the + button open the start page with the recent files in a new tab, instead of the Open dialog.
+- Recent files show their folder, so files with the same name can be told apart.
+
 ## 0.1.10 — 2026-12-18
 
 - Snap: files opened from the file manager open in a new window again while the Snap Store reviews the D-Bus name this needs.

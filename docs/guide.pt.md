@@ -19,9 +19,10 @@ Este guia tem três partes:
 
 ### Abrir um documento
 
-- Prima <kbd>Ctrl</kbd>+<kbd>O</kbd>, ou o **+** ao lado dos separadores.
+- Prima <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Prima <kbd>Ctrl</kbd>+<kbd>T</kbd> ou <kbd>Ctrl</kbd>+<kbd>N</kbd>, ou o **+** ao lado dos separadores, para abrir a página inicial num novo separador.
 - Largue um ficheiro `.md` ou `.markdown` sobre a janela.
-- Escolha um dos ficheiros recentes na página inicial. O **×** ao lado de um ficheiro remove-o da lista.
+- Escolha um dos ficheiros recentes na página inicial. A pasta ao lado de cada nome distingue ficheiros com o mesmo nome. O **×** ao lado de um ficheiro remove-o da lista.
 - Abra um ficheiro Markdown a partir do seu gestor de ficheiros com o Nacho Viewer.
 
 Cada documento tem o seu próprio separador. Clique com o botão direito num separador para **Copiar caminho** e para mostrar o ficheiro no

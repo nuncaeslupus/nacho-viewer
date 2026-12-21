@@ -18,9 +18,10 @@ Bu kılavuz üç bölümden oluşur:
 
 ### Belge açma
 
-- <kbd>Ctrl</kbd>+<kbd>O</kbd> tuşlarına veya sekmelerin yanındaki **+** düğmesine basın.
+- <kbd>Ctrl</kbd>+<kbd>O</kbd> tuşlarına basın.
+- Başlangıç sayfasını yeni bir sekmede açmak için <kbd>Ctrl</kbd>+<kbd>T</kbd> veya <kbd>Ctrl</kbd>+<kbd>N</kbd> tuşlarına ya da sekmelerin yanındaki **+** düğmesine basın.
 - Bir `.md` veya `.markdown` dosyasını pencerenin üzerine bırakın.
-- Başlangıç sayfasındaki son dosyalardan birini seçin. Dosyanın yanındaki **×** onu listeden kaldırır.
+- Başlangıç sayfasındaki son dosyalardan birini seçin. Her adın yanındaki klasör, aynı adlı dosyaları ayırt etmeyi sağlar. Dosyanın yanındaki **×** onu listeden kaldırır.
 - Dosya yöneticinizden bir Markdown dosyasını Nacho Viewer ile açın.
 
 Her belgenin kendi sekmesi vardır. **Yolu kopyala** için ve dosyayı dosya yöneticinizde göstermek için bir sekmeye sağ tıklayın.

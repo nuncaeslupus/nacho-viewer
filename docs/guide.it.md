@@ -19,9 +19,10 @@ Questa guida ha tre parti:
 
 ### Aprire un documento
 
-- Premi <kbd>Ctrl</kbd>+<kbd>O</kbd>, oppure il **+** accanto alle schede.
+- Premi <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Premi <kbd>Ctrl</kbd>+<kbd>T</kbd> o <kbd>Ctrl</kbd>+<kbd>N</kbd>, oppure il **+** accanto alle schede, per aprire la pagina iniziale in una nuova scheda.
 - Trascina un file `.md` o `.markdown` sulla finestra.
-- Scegli uno dei file recenti nella pagina iniziale. La **×** accanto a un file lo rimuove dall'elenco.
+- Scegli uno dei file recenti nella pagina iniziale. La cartella accanto a ogni nome distingue i file con lo stesso nome. La **×** accanto a un file lo rimuove dall'elenco.
 - Apri un file Markdown dal tuo file manager con Nacho Viewer.
 
 Ogni documento ha la sua scheda. Fai clic destro su una scheda per **Copia percorso** e per mostrare il file nel

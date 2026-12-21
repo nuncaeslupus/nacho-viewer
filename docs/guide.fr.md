@@ -19,9 +19,10 @@ Ce guide comporte trois parties :
 
 ### Ouvrir un document
 
-- Appuyez sur <kbd>Ctrl</kbd>+<kbd>O</kbd>, ou sur le **+** à côté des onglets.
+- Appuyez sur <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Appuyez sur <kbd>Ctrl</kbd>+<kbd>T</kbd> ou <kbd>Ctrl</kbd>+<kbd>N</kbd>, ou sur le **+** à côté des onglets, pour ouvrir la page d'accueil dans un nouvel onglet.
 - Déposez un fichier `.md` ou `.markdown` sur la fenêtre.
-- Choisissez un des fichiers récents sur la page d'accueil. Le **×** à côté d'un fichier le retire de la liste.
+- Choisissez un des fichiers récents sur la page d'accueil. Le dossier à côté de chaque nom distingue les fichiers du même nom. Le **×** à côté d'un fichier le retire de la liste.
 - Ouvrez un fichier Markdown depuis votre gestionnaire de fichiers avec Nacho Viewer.
 
 Chaque document a son propre onglet. Faites un clic droit sur un onglet pour **Copier le chemin** et pour afficher le fichier dans

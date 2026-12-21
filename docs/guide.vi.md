@@ -18,9 +18,10 @@ Hướng dẫn này có ba phần:
 
 ### Mở tài liệu
 
-- Nhấn <kbd>Ctrl</kbd>+<kbd>O</kbd>, hoặc nhấn **+** cạnh các thẻ.
+- Nhấn <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Nhấn <kbd>Ctrl</kbd>+<kbd>T</kbd> hoặc <kbd>Ctrl</kbd>+<kbd>N</kbd>, hoặc nhấn **+** cạnh các thẻ, để mở trang bắt đầu trong thẻ mới.
 - Thả một tệp `.md` hoặc `.markdown` vào cửa sổ.
-- Chọn một trong các tệp gần đây ở trang bắt đầu. Dấu **×** cạnh tệp sẽ xóa nó khỏi danh sách.
+- Chọn một trong các tệp gần đây ở trang bắt đầu. Thư mục cạnh mỗi tên giúp phân biệt các tệp cùng tên. Dấu **×** cạnh tệp sẽ xóa nó khỏi danh sách.
 - Mở tệp Markdown từ trình quản lý tệp của bạn bằng Nacho Viewer.
 
 Mỗi tài liệu có một thẻ riêng. Nhấp chuột phải vào thẻ để chọn **Sao chép đường dẫn** và để hiện tệp trong trình quản lý tệp của bạn.
