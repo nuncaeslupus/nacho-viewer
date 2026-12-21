@@ -6,7 +6,7 @@ cask "nacho-viewer" do
 
   url "https://github.com/nuncaeslupus/nacho-viewer/releases/download/v#{version}/@DMG@"
   name "Nacho Viewer"
-  desc "Markdown viewer"
+  desc "Markdown viewer and reader, beautifully printed"
   homepage "https://github.com/nuncaeslupus/nacho-viewer"
 
   # The app updates itself in place.

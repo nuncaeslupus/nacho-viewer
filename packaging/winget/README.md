@@ -17,7 +17,7 @@ only add a version to a package that exists, so the first submission is made by 
      --package-name "Nacho Viewer" --package-url https://nuncaeslupus.github.io/nacho-viewer/ \
      --moniker nacho-viewer --author nuncaeslupus --license MIT \
      --license-url https://github.com/nuncaeslupus/nacho-viewer/blob/main/LICENSE \
-     --short-description "Markdown, beautifully printed." \
+     --short-description "Markdown viewer, beautifully printed." \
      --release-notes-url https://github.com/nuncaeslupus/nacho-viewer/releases/tag/v0.1.0 \
      --submit
    ```

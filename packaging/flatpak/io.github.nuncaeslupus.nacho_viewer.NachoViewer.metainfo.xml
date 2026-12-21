@@ -2,7 +2,14 @@
 <component type="desktop-application">
   <id>io.github.nuncaeslupus.nacho_viewer.NachoViewer</id>
   <name>Nacho Viewer</name>
-  <summary>Markdown, beautifully printed</summary>
+  <summary>Markdown viewer, beautifully printed</summary>
+  <keywords>
+    <keyword>markdown</keyword>
+    <keyword>markdown viewer</keyword>
+    <keyword>markdown reader</keyword>
+    <keyword>md</keyword>
+    <keyword>preview</keyword>
+  </keywords>
   <developer id="io.github.nuncaeslupus">
     <name>nuncaeslupus</name>
   </developer>
