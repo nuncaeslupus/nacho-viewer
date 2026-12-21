@@ -17,7 +17,7 @@
   <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/hero.png" width="100%" alt="Nacho Viewer: the tortilla-chip logo and wordmark, the tagline Markdown, beautifully printed, the app open on a typeset document in light and dark, and the formats it opens: Markdown now, images and PDF next">
 </p>
 
-**Markdown, beautifully printed.** A free, open-source document viewer for Linux, Windows and macOS
+**Markdown, beautifully printed.** A free, open-source Markdown viewer and reader for Linux, Windows and macOS
 that makes `.md` files read like a well-typeset document instead of plain text. Images and PDF
 pages come next; it stays a viewer, not an editor.
 
