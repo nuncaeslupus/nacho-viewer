@@ -1,6 +1,6 @@
 use crate::document::DocumentChanged;
 use notify_debouncer_mini::notify::{self, RecommendedWatcher};
-use notify_debouncer_mini::{new_debouncer, DebounceEventResult, Debouncer};
+use notify_debouncer_mini::{new_debouncer, DebounceEventResult, DebouncedEventBatch, Debouncer};
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -52,6 +52,11 @@ impl Registry {
     pub fn contains(&self, file: &Path) -> bool {
         self.files.contains_key(file)
     }
+
+    /// Every watched file, for a rescan after the watcher reports missed events.
+    pub fn files(&self) -> impl Iterator<Item = &Path> {
+        self.files.keys().map(PathBuf::as_path)
+    }
 }
 
 /// A watcher whose events, debounced, become one `emit` per changed file in `registry`. Other
@@ -69,11 +74,17 @@ pub fn debouncer(
         let Ok(events) = res else { return };
         let paths: BTreeSet<PathBuf> = {
             let registry = registry.lock().unwrap_or_else(|e| e.into_inner());
-            events
-                .into_iter()
-                .map(|e| e.path)
-                .filter(|p| registry.contains(p))
-                .collect()
+            match events {
+                DebouncedEventBatch::Events(events) => events
+                    .into_iter()
+                    .map(|e| e.path)
+                    .filter(|p| registry.contains(p))
+                    .collect(),
+                // Events were missed: re-check every watched file; the mtime/size stamp
+                // below drops the ones that did not change.
+                DebouncedEventBatch::Rescan => registry.files().map(Path::to_path_buf).collect(),
+                _ => return,
+            }
         };
         for path in paths {
             let changed = DocumentChanged::of(&path);
