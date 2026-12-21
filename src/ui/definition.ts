@@ -103,10 +103,7 @@ export const actions: Record<ActionId, Action> = {
 };
 
 export type BarItem =
-  | { kind: "button"; action: ActionId }
-  | { kind: "notice" }
-  | { kind: "more" }
-  | { kind: "zoom" };
+  { kind: "button"; action: ActionId } | { kind: "notice" } | { kind: "more" } | { kind: "zoom" };
 
 /** The one slim bar in three zones, left, centre, right (Chrome's PDF viewer, D-19). */
 export const bar: BarItem[][] = [
