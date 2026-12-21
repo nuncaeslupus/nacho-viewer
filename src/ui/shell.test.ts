@@ -125,20 +125,85 @@ describe("shell", () => {
     expect(root.querySelector<HTMLElement>(".sheet a")?.style.backgroundColor).toBe("");
   });
 
-  it("test_new_tab_opens_the_open_dialog", async () => {
-    const { root, state } = await open({ "/n/a.md": "# A", "/n/b.md": "# B" }, ["/n/a.md"]);
+  it("test_new_tab_shows_the_start_page_in_a_tab", async () => {
+    const { root, shell, state } = await open(
+      { "/n/a.md": "# A", "/x/a.md": "# A2" },
+      ["/n/a.md"],
+      (s) => {
+        s.config.recentFiles = ["/n/a.md", "/x/a.md"];
+      },
+    );
     const labels = () => [...root.querySelectorAll(".tabs .tab-label")].map((l) => l.textContent);
-    // "+" and Ctrl+T open files the same way Open does: the dialog, into a new tab.
-    state.dialogPaths = ["/n/b.md"];
+    const empty = () => root.querySelector<HTMLElement>(".empty");
+    // "+" adds the start page as a tab, not the Open dialog.
     click(root.querySelector(".titlebar .new-tab"));
-    for (let i = 0; i < 5; i++) await settle();
-    expect(labels()).toEqual(["a.md", "b.md"]);
-    expect(root.querySelector(".tab.active .tab-label")?.textContent).toBe("b.md");
-    state.dialogPaths = ["/n/a.md"];
-    press({ key: "t", ctrlKey: true });
-    for (let i = 0; i < 5; i++) await settle();
-    expect(labels()).toEqual(["a.md", "b.md"]);
+    await settle();
+    expect(labels()).toEqual(["a.md", strings.actions.newTab]);
+    expect(root.querySelector(".tab.active")?.classList.contains("start-tab")).toBe(true);
+    expect(empty()?.hidden).toBe(false);
+    expect(state.dialogNear).toBeUndefined();
+    // Two files of the same name show their folders.
+    const dirs = [...root.querySelectorAll(".recent-dir")].map((d) => d.textContent);
+    expect(dirs).toEqual(["/n", "/x"]);
+    // Ctrl+Tab goes through it; Ctrl+T and Ctrl+N return to it rather than adding another.
+    press({ key: "Tab", code: "Tab", ctrlKey: true });
     expect(root.querySelector(".tab.active .tab-label")?.textContent).toBe("a.md");
+    press({ key: "n", ctrlKey: true });
+    press({ key: "t", ctrlKey: true });
+    expect(labels()).toEqual(["a.md", strings.actions.newTab]);
+    expect(empty()?.hidden).toBe(false);
+    // A redraw keeps focus on the same file's button, though the list reorders.
+    root.querySelectorAll<HTMLElement>(".recent-file")[1]?.focus();
+    (shell as unknown as { saveRecent(r: string[]): void }).saveRecent(["/x/a.md", "/n/a.md"]);
+    (shell as unknown as { update(): void }).update();
+    expect(document.activeElement?.getAttribute("title")).toBe("/x/a.md");
+    (shell as unknown as { saveRecent(r: string[]): void }).saveRecent(["/n/a.md", "/x/a.md"]);
+    (shell as unknown as { update(): void }).update();
+    // A file opened from it takes its place.
+    click(root.querySelectorAll(".recent-file")[1] ?? null);
+    for (let i = 0; i < 5; i++) await settle();
+    expect(labels()).toEqual(["a.md", "a.md"]);
+    expect(root.querySelector(".tab.active .tab-label")?.getAttribute("title")).toBe("/x/a.md");
+    // Ctrl+W closes the start tab, back to the file.
+    press({ key: "t", ctrlKey: true });
+    press({ key: "w", ctrlKey: true });
+    expect(root.querySelector(".start-tab")).toBeNull();
+    expect(root.querySelector(".tab.active .tab-label")?.getAttribute("title")).toBe("/x/a.md");
+  });
+
+  it("test_start_tab_keeps_tab_order_and_survives_a_reload", async () => {
+    const files = { "/n/a.md": "# A", "/n/b.md": "# B", "/n/c.md": "# C" };
+    const { root, shell } = await open(files, ["/n/a.md"]);
+    const labels = () => [...root.querySelectorAll(".tabs .tab-label")].map((l) => l.textContent);
+    // A, Start; B opens behind it; C opens from it and takes its place.
+    press({ key: "t", ctrlKey: true });
+    click(root.querySelector(".tab-label"));
+    await shell.openPaths(["/n/b.md"]);
+    click(root.querySelector(".start-tab .tab-label"));
+    await shell.openPaths(["/n/c.md"]);
+    expect(labels()).toEqual(["a.md", "c.md", "b.md"]);
+    // Closing A lands on its neighbour in the strip.
+    click(root.querySelector(".tab-close"));
+    click(root.querySelector(".tab-close"));
+    expect(labels()).toEqual(["b.md"]);
+    // A reload (a new language, remote images) keeps the start tab and which tab showed.
+    sessionStorage.clear();
+    try {
+      press({ key: "t", ctrlKey: true });
+      (shell as unknown as { reloadReopening(): void }).reloadReopening();
+      const next = document.createElement("div");
+      document.body.replaceChildren(next);
+      const after = new Shell(next, fakeBackend(files, []).backend, () => {});
+      shells.push(after);
+      await after.start();
+      expect([...next.querySelectorAll(".tabs .tab-label")].map((l) => l.textContent)).toEqual([
+        "b.md",
+        strings.actions.newTab,
+      ]);
+      expect(next.querySelector(".tab.active")?.classList.contains("start-tab")).toBe(true);
+    } finally {
+      sessionStorage.clear();
+    }
   });
 
   it("test_print_uses_the_cores_page_where_offered", async () => {
@@ -244,7 +309,7 @@ describe("shell", () => {
     expect(state.config.recentFiles.slice(0, 2)).toEqual(["/n/11.md", "/n/10.md"]);
 
     for (const close of root.querySelectorAll(".tab-close")) click(close);
-    const recent = [...root.querySelectorAll(".recent-file")].map((b) => b.textContent);
+    const recent = [...root.querySelectorAll(".recent-name")].map((b) => b.textContent);
     expect(recent[0]).toBe("11.md");
     click(root.querySelector(".recent-file"));
     await settle();
@@ -287,7 +352,7 @@ describe("shell", () => {
     const { root, state } = await open({}, [], (s) => {
       s.config.recentFiles = ["/n/a.md", "/n/b.md", "/n/c.md"];
     });
-    const names = () => [...root.querySelectorAll(".recent-file")].map((b) => b.textContent);
+    const names = () => [...root.querySelectorAll(".recent-name")].map((b) => b.textContent);
     expect(names()).toEqual(["a.md", "b.md", "c.md"]);
 
     click(root.querySelectorAll(".recent-remove")[1]);

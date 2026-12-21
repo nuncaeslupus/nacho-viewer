@@ -32,7 +32,9 @@ export function routeKey(e: KeyboardEvent, host: KeyHost): void {
     e.preventDefault();
     return;
   }
-  const action = Object.values(actions).find((a) => matchesKey(a.key, e));
+  const action = Object.values(actions).find(
+    (a) => matchesKey(a.key, e) || (a.alsoKey !== undefined && matchesKey(a.alsoKey, e)),
+  );
   if (action && host.enabled(action.id)) {
     e.preventDefault();
     host.run(action.id);

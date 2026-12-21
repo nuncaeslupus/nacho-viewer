@@ -34,6 +34,8 @@ const ZOOM_SAVE_MS = 500;
 export class Shell {
   private tabs: Tab[] = [];
   private active: Tab | null = null;
+  /** The start page as a tab of its own ("+", Ctrl+T); it shows while `active` is null. */
+  private startTab: HTMLElement | null = null;
   private config: Config | null = null;
   /** The title bar, Chrome's way: the tab strip, room to drag the window, its buttons. */
   private readonly titleBar = h("div", "titlebar");
@@ -80,7 +82,7 @@ export class Shell {
     open: () => void this.openDialog(),
     print: () => this.printing.openDialog("print"),
     export: () => this.printing.openDialog("export"),
-    closeTab: () => this.active && this.close(this.active),
+    closeTab: () => (this.active ? this.close(this.active) : this.closeStartTab()),
     nextTab: () => this.cycleTab(1),
     previousTab: () => this.cycleTab(-1),
     outline: () => {
@@ -92,8 +94,8 @@ export class Shell {
     zoomOut: () => this.setZoom(stepZoom(this.zoom, -1)),
     zoomIn: () => this.setZoom(stepZoom(this.zoom, 1)),
     zoomReset: () => this.setZoom(100),
-    // One way to open a file: "+" and Ctrl+T show the same dialog as Open.
-    newTab: () => void this.openDialog(),
+    // "+" and Ctrl+T show the start page, with the recent files, in a tab of its own.
+    newTab: () => this.openStartTab(),
     wideSheet: () =>
       this.keepPlace(() => {
         this.wide = !this.wide;
@@ -237,6 +239,11 @@ export class Shell {
       this.guidePath = guide;
     }
     await this.openPaths([...reopen.paths, ...(await this.backend.takeOpenFiles())]);
+    if (reopen.startTab) {
+      const was = this.active;
+      this.openStartTab();
+      if (reopen.startTab === "open" && was) this.activate(was);
+    }
     if (reopen.settings) this.openSettings();
     // After first paint, so the request cannot delay it; offline is no notice (D-31).
     this.backend.checkUpdate().catch(() => {});
@@ -298,6 +305,11 @@ export class Shell {
       guide: this.guidePath,
       settings: this.modal.current !== null,
       remoteDocs: [...this.remoteDocs],
+      startTab: !this.startTab
+        ? ("" as const)
+        : this.active
+          ? ("open" as const)
+          : ("active" as const),
     };
     keepReopen(reopen);
     this.reloadWindow();
@@ -332,6 +344,14 @@ export class Shell {
     }
     if (!last) return;
     const tab = last;
+    // A file opened from the start tab takes its place.
+    if (this.startTab && !this.active) {
+      this.startTab.before(...added.map((t) => t.handle));
+      this.dropStartTab();
+      // The file array follows the strip, so closing and reloading keep the shown order.
+      const strip = [...this.tabStrip.children];
+      this.tabs.sort((a, b) => strip.indexOf(a.handle) - strip.indexOf(b.handle));
+    }
     this.activate(tab);
     await Promise.all(added.map((t) => this.load(t)));
     if (!jump) return;
@@ -762,12 +782,54 @@ export class Shell {
     this.update();
   }
 
-  /** Ctrl+Tab and Ctrl+Shift+Tab, wrapping at the ends. */
+  /** Ctrl+Tab and Ctrl+Shift+Tab, wrapping at the ends; the start tab is one of them. */
   private cycleTab(step: number): void {
-    if (!this.active) return;
-    const n = this.tabs.length;
-    const tab = this.tabs[(this.tabs.indexOf(this.active) + step + n) % n];
-    if (tab) this.activate(tab);
+    const handles = [...this.tabStrip.children];
+    const n = handles.length;
+    const at = handles.indexOf((this.active?.handle ?? this.startTab) as Element);
+    if (at < 0) return;
+    const next = handles[(at + step + n) % n];
+    this.active = this.tabs.find((t) => t.handle === next) ?? null;
+    this.update();
+  }
+
+  /** Shows the start tab, adding it after the open files if there is none yet. */
+  private openStartTab(): void {
+    if (this.tabs.length > 0 && !this.startTab) {
+      const handle = h("div", "tab start-tab");
+      handle.setAttribute("role", "tab");
+      const label = h("button", "tab-label", strings.actions.newTab);
+      label.addEventListener("click", () => {
+        this.active = null;
+        this.update();
+      });
+      const close = iconButton("tab-close", strings.icons.closeTab);
+      close.title = strings.actions.closeTab;
+      close.setAttribute("aria-label", close.title);
+      close.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.closeStartTab();
+      });
+      handle.append(label, close);
+      this.tabStrip.append(handle);
+      this.startTab = handle;
+    }
+    this.active = null;
+    this.update();
+    this.empty.querySelector<HTMLElement>(".drop")?.focus();
+  }
+
+  private dropStartTab(): void {
+    this.startTab?.remove();
+    this.startTab = null;
+  }
+
+  /** Closes the start tab; the last file tab shows in its place, if it was showing. */
+  private closeStartTab(): void {
+    if (!this.startTab) return;
+    this.dropStartTab();
+    this.active ??= this.tabs[this.tabs.length - 1] ?? null;
+    this.update();
   }
 
   private close(tab: Tab): void {
@@ -782,6 +844,9 @@ export class Shell {
   }
 
   private enabled(id: ActionId): boolean {
+    if (id === "closeTab" || id === "nextTab" || id === "previousTab") {
+      if (!this.active && this.startTab) return true;
+    }
     if (actions[id].needsDocument && !this.active) return false;
     if (id === "back") return this.active?.history.canGoBack === true;
     if (id === "forward") return this.active?.history.canGoForward === true;
@@ -935,8 +1000,29 @@ export class Shell {
       tab.handle.setAttribute("aria-selected", String(tab === active));
       tab.canvas.hidden = tab !== active;
     }
+    this.startTab?.classList.toggle("active", active === null);
+    this.startTab?.setAttribute("aria-selected", String(active === null));
     this.empty.hidden = active !== null;
-    if (!active) this.drawEmpty();
+    if (!active) {
+      // A redraw while the start page shows (a tab behind it loaded) keeps the focused control:
+      // the same kind of button for the same file, since the list may have reordered.
+      const was = this.root.ownerDocument.activeElement;
+      const focused = was instanceof HTMLElement && this.empty.contains(was) ? was : null;
+      const path = focused?.closest("li")?.querySelector<HTMLElement>(".recent-file")?.title;
+      this.drawEmpty();
+      if (focused) {
+        const row = [...this.empty.querySelectorAll("li")].find(
+          (li) => li.querySelector<HTMLElement>(".recent-file")?.title === path,
+        );
+        const kind = `.${focused.classList[0]}`;
+        (
+          (path
+            ? row?.querySelector<HTMLElement>(kind)
+            : this.empty.querySelector<HTMLElement>(kind)) ??
+          this.empty.querySelector<HTMLElement>(".drop")
+        )?.focus();
+      }
+    }
     this.root.ownerDocument.title = active
       ? strings.windowTitle(basename(pathOf(active)))
       : strings.appName;
