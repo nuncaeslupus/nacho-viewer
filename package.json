@@ -13,16 +13,16 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tauri-apps/cli": "^2.13.1",
     "@types/markdown-it": "^14.2.0",
     "@types/markdown-it-emoji": "^3.0.1",
     "@types/markdown-it-footnote": "^3.0.4",
     "@types/node": "^26.6.12",
     "commonmark-spec": "^0.31.2",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "jsdom": "^31.3.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
@@ -33,7 +33,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/noto-sans-math": "^5.3.1",
-    "@tauri-apps/api": "~2.12.4",
+    "@tauri-apps/api": "~2.13.0",
     "dompurify": "^3.5.1",
     "highlight.js": "^11.13.0",
     "katex": "^0.19.1",
@@ -41,12 +41,12 @@
     "markdown-it-abbr": "^2.0.0",
     "markdown-it-deflist": "^4.0.0",
     "markdown-it-emoji": "^3.1.0",
-    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-footnote": "^4.1.0",
     "markdown-it-front-matter": "^0.2.4",
     "markdown-it-github-alerts": "^1.0.1",
     "markdown-it-mark": "^4.0.0",
     "markdown-it-sub": "^2.0.0",
     "markdown-it-sup": "^2.0.0",
-    "mermaid": "^12.4.1"
+    "mermaid": "^13.0.0"
   }
 }
