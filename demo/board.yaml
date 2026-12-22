@@ -1,369 +1,161 @@
+# README promo: one .md file, from its symbols to a page, in the real interface.
+# demo/shots/*.png are photographs of the app, taken by demo/shots.mjs.
 version: 1
-title: Nacho Viewer in 30 seconds
-description: Markdown becomes a typeset paper sheet; alerts, math, Mermaid; light/dark; tabs, outline, print.
-preset: readme-gif
+title: "Nacho Viewer: a simple, lightweight Markdown viewer"
+description: >-
+  Without it you read Markdown's symbols; with it, the page. Alerts, math and diagrams, a button
+  that uses the full width, light and dark, tabs, outline and print.
+preset: readme-mp4 # up to 60 s; readme-gif stops at 30
 theme: theme.yaml
-defaults:
-  transition: fade
-  bg:
-    type: solid
-    colors:
-    - bg
+defaults: { transition: fade, pace: hold, bg: { type: solid, colors: [bg] } }
 scenes:
-- dur: 3.5
-  title:
-    text: Nacho Viewer
-    sub: Markdown, beautifully printed
-- dur: 5.5
-  canvas:
-    elements:
-    - id: hd
-      type: text
-      text: Plain .md becomes a printed page
-      font: heading
-      size: 28
-      weight: 700
-      align: center
-      at:
-      - 0
-      - 16
-      - 800
-      - 40
-    - id: win
-      type: html
-      src:
-        html: "<div style=\"font-family:Inter,sans-serif;width:760px;height:370px;background:#e8e8e6;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)\">\n<div style=\"height:30px;background:#202124;display:flex;align-items:flex-end;gap:6px;padding-left:12px\">\n <div style=\"height:30px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:14px;margin-right:10px\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 2 L15 4 L5 15 Z\" fill=\"#f8cf4f\" stroke=\"#e07f24\" stroke-width=\"1.5\"/></svg>Nacho Viewer</div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:transparent;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">README.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:#3a3d40;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">field-notes.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div></div>\n<div style=\"position:relative;height:32px;background:#3a3d40;color:#e8eaed;font-size:16px\">\n <span style=\"position:absolute;left:16px;top:5px\">☰</span><span style=\"position:absolute;left:48px;top:5px;color:#c4c7ca\">←</span><span style=\"position:absolute;left:78px;top:5px;color:#c4c7ca\">→</span>\n <div style=\"position:absolute;left:0;right:0;top:7px;text-align:center;font-size:14px;word-spacing:18px\">− 100% +</div>\n <span style=\"position:absolute;left:592px;top:5px;width:16px;text-align:center\">☾</span><span style=\"position:absolute;left:624px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><circle cx=\"6.5\" cy=\"6.5\" r=\"4.5\" stroke=\"#e8eaed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10 10 L14.5 14.5\" stroke=\"#e8eaed\" stroke-width=\"2\"/></svg></span><span style=\"position:absolute;left:656px;top:5px;width:16px;text-align:center\">⤓</span><span style=\"position:absolute;left:688px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><rect x=\"4\" y=\"1.5\" width=\"8\" height=\"4\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"1.5\" y=\"5.5\" width=\"13\" height=\"6\" rx=\"1.5\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"4\" y=\"9.5\" width=\"8\" height=\"5\" fill=\"#3a3d40\" stroke=\"#e8eaed\" stroke-width=\"1.6\"/></svg></span><span style=\"position:absolute;left:720px;top:5px;width:16px;text-align:center\">⋮</span>\n</div></div>"
-      at: &id002
-      - 20
-      - 66
-      - 760
-      - 370
-    - id: raw
-      type: html
-      src:
-        html: '<div style="font-family:''JetBrains Mono'',monospace;width:712px;height:296px;background:#fff;color:#1f2328;padding:26px 40px;box-sizing:border-box;font-size:15px;line-height:1.6;white-space:pre-wrap"># Field notes on typesetting
+  # The name in the centre, then up to make room for what it does.
+  - id: why
+    dur: 6
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: logo, type: image, src: logo.svg, at: [360, 185, 80, 80] }
+        - { id: name, type: html, src: { html: '<div style="font:800 60px/80px Inter,sans-serif;letter-spacing:-1.2px;color:#f3e9d2;white-space:nowrap">Nacho&nbsp;<span style="color:#e8742a">Viewer</span></div>' }, at: [247, 185, 415, 80] }
+        - { id: big, type: text, text: "A simple, lightweight Markdown viewer\nfor Windows, macOS and Linux", font: heading, size: 34, weight: 700, align: center, at: [30, 236, 740, 96] }
+      timeline:
+        - { at: 0.1, target: logo, action: pop-in, dur: 0.5 }
+        - { at: 0.9, target: logo, action: animate, to: { at: [149, 185] }, dur: 0.5, ease: in-out }
+        - { at: 1.2, target: name, action: wipe-in, from: left, dur: 0.5, ease: in-out }
+        - { at: 2.1, target: logo, action: animate, to: { at: [149, 104] }, dur: 0.5, ease: in-out }
+        - { at: 2.1, target: name, action: animate, to: { at: [247, 104] }, dur: 0.5, ease: in-out }
+        - { at: 2.6, target: big, action: slide-in, from: bottom, by: 30, dur: 0.5 }
+
+  # The problem: Markdown shows its symbols.
+  - id: problem
+    dur: 5
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: head, type: html, src: { html: '<div style="width:800px;height:52px;display:flex;align-items:center;justify-content:center;gap:14px;font:800 32px Inter,sans-serif;color:#f3e9d2;white-space:nowrap"><svg width="44" height="44" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="13" fill="#d93a3a" stroke="none"/><path d="M7 7l12 12M19 7L7 19"/></svg><span>Without Nacho Viewer, you read symbols</span></div>' }, at: [0, 26, 800, 52] }
+        - { id: wrong, type: shape, kind: rect, radius: 14, fill: "#3a1720", stroke: "#d93a3a", stroke-width: 3, at: [32, 98, 736, 324] }
+        - id: raw
+          type: html
+          src:
+            html: '<div style="font-family:''JetBrains Mono'',monospace;width:712px;height:250px;background:#fff;color:#1f2328;padding:26px 40px;box-sizing:border-box;font-size:15px;line-height:1.6;white-space:pre-wrap"># Field notes on typesetting
 
 
-          Markdown is a *writing* format. **Nacho Viewer** treats it as a
+              Markdown is a *writing* format. **Nacho Viewer** treats it as a
 
-          *reading* one: every file opens as a page, set with care, ready to print.
-
-
-          &gt; [!TIP]
-
-          &gt; Open any `.md` file and it reads like a finished document.
+              *reading* one: every file opens as a page, set with care, ready to print.
 
 
-          ## What a good page needs</div>'
-      at: &id001
-      - 44
-      - 140
-      - 712
-      - 296
-    - id: set
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;width:712px;height:296px;background:#fff;color:#1f2328;box-shadow:0 1px 4px rgba(0,0,0,.15);padding:26px 40px;box-sizing:border-box;font-size:16px;line-height:1.5"><div style="font-size:30px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px">Field notes on typesetting</div><div>Markdown is a <i>writing</i> format. <b>Nacho Viewer</b> treats it as a <i>reading</i> one: every file opens as a page, set with care, ready to print.</div><div style="border-left:4px solid #1a7f37;padding:4px 16px;margin:14px 0"><div style="color:#1a7f37;font-weight:600">💡 Tip</div>Open any <code style="font-family:''JetBrains Mono'',monospace;background:#f6f8fa;padding:1px 5px;border-radius:4px;font-size:14px">.md</code> file and it reads like a finished document.</div><div style="font-size:22px;font-weight:600;border-bottom:1px solid #d1d9e0;padding-bottom:4px">What a good page needs</div><div style="margin-top:6px">1. A comfortable measure, 2. <span style="background:#fff8c5">Highlights</span> that survive printing</div></div>'
-      at: *id001
-    timeline:
-    - at: 0
-      target: hd
-      action: fade-in
-      dur: 0.4
-    - at: 2.0
-      target: set
-      action: wipe-in
-      from: top
-      dur: 1.2
-- dur: 6
-  canvas:
-    elements:
-    - id: hd
-      type: text
-      text: Alerts, math and Mermaid, rendered
-      font: heading
-      size: 28
-      weight: 700
-      align: center
-      at:
-      - 0
-      - 16
-      - 800
-      - 40
-    - id: win
-      type: html
-      src:
-        html: "<div style=\"font-family:Inter,sans-serif;width:760px;height:370px;background:#e8e8e6;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)\">\n<div style=\"height:30px;background:#202124;display:flex;align-items:flex-end;gap:6px;padding-left:12px\">\n <div style=\"height:30px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:14px;margin-right:10px\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 2 L15 4 L5 15 Z\" fill=\"#f8cf4f\" stroke=\"#e07f24\" stroke-width=\"1.5\"/></svg>Nacho Viewer</div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:transparent;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">README.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:#3a3d40;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">field-notes.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div></div>\n<div style=\"position:relative;height:32px;background:#3a3d40;color:#e8eaed;font-size:16px\">\n <span style=\"position:absolute;left:16px;top:5px\">☰</span><span style=\"position:absolute;left:48px;top:5px;color:#c4c7ca\">←</span><span style=\"position:absolute;left:78px;top:5px;color:#c4c7ca\">→</span>\n <div style=\"position:absolute;left:0;right:0;top:7px;text-align:center;font-size:14px;word-spacing:18px\">− 100% +</div>\n <span style=\"position:absolute;left:592px;top:5px;width:16px;text-align:center\">☾</span><span style=\"position:absolute;left:624px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><circle cx=\"6.5\" cy=\"6.5\" r=\"4.5\" stroke=\"#e8eaed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10 10 L14.5 14.5\" stroke=\"#e8eaed\" stroke-width=\"2\"/></svg></span><span style=\"position:absolute;left:656px;top:5px;width:16px;text-align:center\">⤓</span><span style=\"position:absolute;left:688px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><rect x=\"4\" y=\"1.5\" width=\"8\" height=\"4\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"1.5\" y=\"5.5\" width=\"13\" height=\"6\" rx=\"1.5\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"4\" y=\"9.5\" width=\"8\" height=\"5\" fill=\"#3a3d40\" stroke=\"#e8eaed\" stroke-width=\"1.6\"/></svg></span><span style=\"position:absolute;left:720px;top:5px;width:16px;text-align:center\">⋮</span>\n</div></div>"
-      at: *id002
-    - id: sh
-      type: html
-      src:
-        html: <div style="font-family:Inter,sans-serif;width:712px;height:296px;background:#fff;color:#1f2328;box-shadow:0 1px 4px rgba(0,0,0,.15);padding:26px 40px;box-sizing:border-box;font-size:16px;line-height:1.5"></div>
-      at: *id001
-    - id: al
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;background:#fff;color:#1f2328;font-size:16px;border-left:4px solid #0969da;padding:4px 16px"><div style="color:#0969da;font-weight:600">ⓘ Note</div>GitHub alerts render as real call-outs.</div>'
-      at:
-      - 84
-      - 162
-      - 632
-      - 64
-    - id: ma
-      type: html
-      src:
-        html: <div style="font-family:'DejaVu Serif',serif;background:#fff;color:#1f2328;font-size:30px;text-align:center;font-style:italic;padding-top:4px">e<sup style="font-size:18px">iπ</sup> + 1 = 0 &nbsp;&nbsp;&nbsp; ∑<sub style="font-size:16px">n≥1</sub> 1/n<sup style="font-size:18px">2</sup> = π<sup style="font-size:18px">2</sup>/6</div>
-      at:
-      - 84
-      - 244
-      - 632
-      - 50
-    - id: mm
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;position:relative;width:632px;height:84px;background:#fff"><div style="position:absolute;left:20px;top:20px;width:150px;height:44px;background:#ececff;border:1.5px solid #9370db;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#333;font-size:16px">Write .md</div><div style="position:absolute;left:172px;top:41px;width:76px;height:2px;background:#555"></div><div style="position:absolute;left:242px;top:36px;border-left:10px solid #555;border-top:6px solid transparent;border-bottom:6px solid transparent"></div><div style="position:absolute;left:250px;top:20px;width:150px;height:44px;background:#ececff;border:1.5px solid #9370db;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#333;font-size:16px">Open it</div><div style="position:absolute;left:402px;top:41px;width:76px;height:2px;background:#555"></div><div style="position:absolute;left:472px;top:36px;border-left:10px solid #555;border-top:6px solid transparent;border-bottom:6px solid transparent"></div><div style="position:absolute;left:480px;top:20px;width:150px;height:44px;background:#ececff;border:1.5px solid #9370db;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#333;font-size:16px">Print to PDF</div></div>'
-      at:
-      - 84
-      - 318
-      - 632
-      - 84
-    timeline:
-    - at: 0
-      target: hd
-      action: fade-in
-      dur: 0.4
-    - at: 0.6
-      target: al
-      action: fade-in
-      dur: 0.5
-    - at: 2.0
-      target: ma
-      action: fade-in
-      dur: 0.5
-    - at: 3.4
-      target: mm
-      action: wipe-in
-      from: left
-      dur: 1.0
-- dur: 5
-  canvas:
-    elements:
-    - id: hd
-      type: text
-      text: Light or dark, one click
-      font: heading
-      size: 28
-      weight: 700
-      align: center
-      at:
-      - 0
-      - 16
-      - 800
-      - 40
-    - id: wl
-      type: html
-      src:
-        html: "<div style=\"font-family:Inter,sans-serif;width:760px;height:370px;background:#e8e8e6;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)\">\n<div style=\"height:30px;background:#202124;display:flex;align-items:flex-end;gap:6px;padding-left:12px\">\n <div style=\"height:30px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:14px;margin-right:10px\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 2 L15 4 L5 15 Z\" fill=\"#f8cf4f\" stroke=\"#e07f24\" stroke-width=\"1.5\"/></svg>Nacho Viewer</div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:transparent;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">README.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:#3a3d40;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">field-notes.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div></div>\n<div style=\"position:relative;height:32px;background:#3a3d40;color:#e8eaed;font-size:16px\">\n <span style=\"position:absolute;left:16px;top:5px\">☰</span><span style=\"position:absolute;left:48px;top:5px;color:#c4c7ca\">←</span><span style=\"position:absolute;left:78px;top:5px;color:#c4c7ca\">→</span>\n <div style=\"position:absolute;left:0;right:0;top:7px;text-align:center;font-size:14px;word-spacing:18px\">− 100% +</div>\n <span style=\"position:absolute;left:592px;top:5px;width:16px;text-align:center\">☾</span><span style=\"position:absolute;left:624px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><circle cx=\"6.5\" cy=\"6.5\" r=\"4.5\" stroke=\"#e8eaed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10 10 L14.5 14.5\" stroke=\"#e8eaed\" stroke-width=\"2\"/></svg></span><span style=\"position:absolute;left:656px;top:5px;width:16px;text-align:center\">⤓</span><span style=\"position:absolute;left:688px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><rect x=\"4\" y=\"1.5\" width=\"8\" height=\"4\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"1.5\" y=\"5.5\" width=\"13\" height=\"6\" rx=\"1.5\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"4\" y=\"9.5\" width=\"8\" height=\"5\" fill=\"#3a3d40\" stroke=\"#e8eaed\" stroke-width=\"1.6\"/></svg></span><span style=\"position:absolute;left:720px;top:5px;width:16px;text-align:center\">⋮</span>\n</div></div>"
-      at: *id002
-    - id: sl
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;width:712px;height:296px;background:#fff;color:#1f2328;box-shadow:0 1px 4px rgba(0,0,0,.15);padding:26px 40px;box-sizing:border-box;font-size:16px;line-height:1.5"><div style="font-size:30px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px">Field notes on typesetting</div><div>Markdown is a <i>writing</i> format. <b>Nacho Viewer</b> treats it as a <i>reading</i> one: every file opens as a page, set with care, ready to print.</div><div style="border-left:4px solid #1a7f37;padding:4px 16px;margin:14px 0"><div style="color:#1a7f37;font-weight:600">💡 Tip</div>Open any <code style="font-family:''JetBrains Mono'',monospace;background:#f6f8fa;padding:1px 5px;border-radius:4px;font-size:14px">.md</code> file and it reads like a finished document.</div><div style="font-size:22px;font-weight:600;border-bottom:1px solid #d1d9e0;padding-bottom:4px">What a good page needs</div><div style="margin-top:6px">1. A comfortable measure, 2. <span style="background:#fff8c5">Highlights</span> that survive printing</div></div>'
-      at: *id001
-    - id: wd
-      type: html
-      src:
-        html: "<div style=\"font-family:Inter,sans-serif;width:760px;height:370px;background:#181818;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)\">\n<div style=\"height:30px;background:#202124;display:flex;align-items:flex-end;gap:6px;padding-left:12px\">\n <div style=\"height:30px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:14px;margin-right:10px\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 2 L15 4 L5 15 Z\" fill=\"#f8cf4f\" stroke=\"#e07f24\" stroke-width=\"1.5\"/></svg>Nacho Viewer</div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:transparent;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">README.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:#3a3d40;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">field-notes.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div></div>\n<div style=\"position:relative;height:32px;background:#3a3d40;color:#e8eaed;font-size:16px\">\n <span style=\"position:absolute;left:16px;top:5px\">☰</span><span style=\"position:absolute;left:48px;top:5px;color:#c4c7ca\">←</span><span style=\"position:absolute;left:78px;top:5px;color:#c4c7ca\">→</span>\n <div style=\"position:absolute;left:0;right:0;top:7px;text-align:center;font-size:14px;word-spacing:18px\">− 100% +</div>\n <span style=\"position:absolute;left:592px;top:5px;width:16px;text-align:center\">☀</span><span style=\"position:absolute;left:624px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><circle cx=\"6.5\" cy=\"6.5\" r=\"4.5\" stroke=\"#e8eaed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10 10 L14.5 14.5\" stroke=\"#e8eaed\" stroke-width=\"2\"/></svg></span><span style=\"position:absolute;left:656px;top:5px;width:16px;text-align:center\">⤓</span><span style=\"position:absolute;left:688px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><rect x=\"4\" y=\"1.5\" width=\"8\" height=\"4\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"1.5\" y=\"5.5\" width=\"13\" height=\"6\" rx=\"1.5\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"4\" y=\"9.5\" width=\"8\" height=\"5\" fill=\"#3a3d40\" stroke=\"#e8eaed\" stroke-width=\"1.6\"/></svg></span><span style=\"position:absolute;left:720px;top:5px;width:16px;text-align:center\">⋮</span>\n</div></div>"
-      at: *id002
-    - id: sd
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;width:712px;height:296px;background:#242424;color:#e3e3e3;box-shadow:0 1px 4px rgba(0,0,0,.15);padding:26px 40px;box-sizing:border-box;font-size:16px;line-height:1.5"><div style="font-size:30px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px">Field notes on typesetting</div><div>Markdown is a <i>writing</i> format. <b>Nacho Viewer</b> treats it as a <i>reading</i> one: every file opens as a page, set with care, ready to print.</div><div style="border-left:4px solid #3fb950;padding:4px 16px;margin:14px 0"><div style="color:#3fb950;font-weight:600">💡 Tip</div>Open any <code style="font-family:''JetBrains Mono'',monospace;background:#1c1c1c;padding:1px 5px;border-radius:4px;font-size:14px">.md</code> file and it reads like a finished document.</div><div style="font-size:22px;font-weight:600;border-bottom:1px solid #3d3d3d;padding-bottom:4px">What a good page needs</div><div style="margin-top:6px">1. A comfortable measure, 2. <span style="background:#5c4a00">Highlights</span> that survive printing</div></div>'
-      at: *id001
-    - id: dark
-      type: group
-      items:
-      - wd
-      - sd
-    - id: ptr
-      type: cursor
-      at:
-      - 560
-      - 330
-    timeline:
-    - at: 0
-      target: hd
-      action: fade-in
-      dur: 0.4
-    - at: 0.0
-      target: dark
-      action: wipe-in
-      from: radial
-      dur: 0.01
-    - at: 0.02
-      target: dark
-      action: fade-out
-      dur: 0.01
-    - at: 0.6
-      target: ptr
-      action: move
-      to:
-      - 620
-      - 112
-      dur: 1.0
-    - at: '+0'
-      target: ptr
-      action: click
-    - at: '+0.1'
-      target: dark
-      action: fade-in
-      dur: 0.8
-- dur: 7
-  canvas:
-    elements:
-    - id: hd
-      type: text
-      text: Tabs, outline, print to PDF
-      font: heading
-      size: 28
-      weight: 700
-      align: center
-      at:
-      - 0
-      - 16
-      - 800
-      - 40
-    - id: w1
-      type: html
-      src:
-        html: "<div style=\"font-family:Inter,sans-serif;width:760px;height:370px;background:#e8e8e6;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)\">\n<div style=\"height:30px;background:#202124;display:flex;align-items:flex-end;gap:6px;padding-left:12px\">\n <div style=\"height:30px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:14px;margin-right:10px\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 2 L15 4 L5 15 Z\" fill=\"#f8cf4f\" stroke=\"#e07f24\" stroke-width=\"1.5\"/></svg>Nacho Viewer</div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:#3a3d40;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">README.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div></div>\n<div style=\"position:relative;height:32px;background:#3a3d40;color:#e8eaed;font-size:16px\">\n <span style=\"position:absolute;left:16px;top:5px\">☰</span><span style=\"position:absolute;left:48px;top:5px;color:#c4c7ca\">←</span><span style=\"position:absolute;left:78px;top:5px;color:#c4c7ca\">→</span>\n <div style=\"position:absolute;left:0;right:0;top:7px;text-align:center;font-size:14px;word-spacing:18px\">− 100% +</div>\n <span style=\"position:absolute;left:592px;top:5px;width:16px;text-align:center\">☾</span><span style=\"position:absolute;left:624px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><circle cx=\"6.5\" cy=\"6.5\" r=\"4.5\" stroke=\"#e8eaed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10 10 L14.5 14.5\" stroke=\"#e8eaed\" stroke-width=\"2\"/></svg></span><span style=\"position:absolute;left:656px;top:5px;width:16px;text-align:center\">⤓</span><span style=\"position:absolute;left:688px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><rect x=\"4\" y=\"1.5\" width=\"8\" height=\"4\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"1.5\" y=\"5.5\" width=\"13\" height=\"6\" rx=\"1.5\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"4\" y=\"9.5\" width=\"8\" height=\"5\" fill=\"#3a3d40\" stroke=\"#e8eaed\" stroke-width=\"1.6\"/></svg></span><span style=\"position:absolute;left:720px;top:5px;width:16px;text-align:center\">⋮</span>\n</div></div>"
-      at: *id002
-    - id: w2
-      type: html
-      src:
-        html: "<div style=\"font-family:Inter,sans-serif;width:760px;height:370px;background:#e8e8e6;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)\">\n<div style=\"height:30px;background:#202124;display:flex;align-items:flex-end;gap:6px;padding-left:12px\">\n <div style=\"height:30px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:14px;margin-right:10px\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1 2 L15 4 L5 15 Z\" fill=\"#f8cf4f\" stroke=\"#e07f24\" stroke-width=\"1.5\"/></svg>Nacho Viewer</div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:transparent;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">README.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div><div style=\"padding:0 14px;height:30px;display:flex;align-items:center;gap:10px;background:#3a3d40;border-radius:6px 6px 0 0;color:#e8eaed;font-size:14px\">field-notes.md<span style=\"color:#bdc1c6;font-size:12px\">✕</span></div></div>\n<div style=\"position:relative;height:32px;background:#3a3d40;color:#e8eaed;font-size:16px\">\n <span style=\"position:absolute;left:16px;top:5px\">☰</span><span style=\"position:absolute;left:48px;top:5px;color:#c4c7ca\">←</span><span style=\"position:absolute;left:78px;top:5px;color:#c4c7ca\">→</span>\n <div style=\"position:absolute;left:0;right:0;top:7px;text-align:center;font-size:14px;word-spacing:18px\">− 100% +</div>\n <span style=\"position:absolute;left:592px;top:5px;width:16px;text-align:center\">☾</span><span style=\"position:absolute;left:624px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><circle cx=\"6.5\" cy=\"6.5\" r=\"4.5\" stroke=\"#e8eaed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10 10 L14.5 14.5\" stroke=\"#e8eaed\" stroke-width=\"2\"/></svg></span><span style=\"position:absolute;left:656px;top:5px;width:16px;text-align:center\">⤓</span><span style=\"position:absolute;left:688px;top:5px;width:16px;text-align:center\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" style=\"margin-top:3px\"><rect x=\"4\" y=\"1.5\" width=\"8\" height=\"4\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"1.5\" y=\"5.5\" width=\"13\" height=\"6\" rx=\"1.5\" stroke=\"#e8eaed\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"4\" y=\"9.5\" width=\"8\" height=\"5\" fill=\"#3a3d40\" stroke=\"#e8eaed\" stroke-width=\"1.6\"/></svg></span><span style=\"position:absolute;left:720px;top:5px;width:16px;text-align:center\">⋮</span>\n</div></div>"
-      at: *id002
-    - id: s1
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;width:712px;height:296px;background:#fff;color:#1f2328;box-shadow:0 1px 4px rgba(0,0,0,.15);padding:26px 40px;box-sizing:border-box;font-size:16px;line-height:1.5"><div style="font-size:30px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px">Field notes on typesetting</div><div>Markdown is a <i>writing</i> format. <b>Nacho Viewer</b> treats it as a <i>reading</i> one: every file opens as a page, set with care, ready to print.</div><div style="border-left:4px solid #1a7f37;padding:4px 16px;margin:14px 0"><div style="color:#1a7f37;font-weight:600">💡 Tip</div>Open any <code style="font-family:''JetBrains Mono'',monospace;background:#f6f8fa;padding:1px 5px;border-radius:4px;font-size:14px">.md</code> file and it reads like a finished document.</div><div style="font-size:22px;font-weight:600;border-bottom:1px solid #d1d9e0;padding-bottom:4px">What a good page needs</div><div style="margin-top:6px">1. A comfortable measure, 2. <span style="background:#fff8c5">Highlights</span> that survive printing</div></div>'
-      at: *id001
-    - id: ol
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;width:220px;height:308px;background:#f3f3f2;border-right:1px solid #d1d9e0;font-size:14px;color:#1f2328;padding-top:10px;box-sizing:border-box"><div style="padding:0 12px 6px;color:#59636e;font-size:12px;font-weight:600;letter-spacing:1px">OUTLINE</div><div style="padding:5px 0 5px 12px;color:#0969da;font-weight:600;">Field notes on typesetting</div><div style="padding:5px 0 5px 26px;">What a good page needs</div><div style="padding:5px 0 5px 40px;">Tables</div><div style="padding:5px 0 5px 40px;">Code</div><div style="padding:5px 0 5px 40px;">Math</div><div style="padding:5px 0 5px 26px;">Printing</div></div>'
-      at:
-      - 20
-      - 128
-      - 220
-      - 308
-    - id: s2
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;width:508px;height:296px;background:#fff;color:#1f2328;box-shadow:0 1px 4px rgba(0,0,0,.15);padding:26px 30px;box-sizing:border-box;font-size:16px;line-height:1.5"><div style="font-size:30px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px">Field notes on typesetting</div><div>Markdown is a <i>writing</i> format. <b>Nacho Viewer</b> treats it as a <i>reading</i> one: every file opens as a page, set with care, ready to print.</div><div style="border-left:4px solid #1a7f37;padding:4px 16px;margin:14px 0"><div style="color:#1a7f37;font-weight:600">💡 Tip</div>Open any <code style="font-family:''JetBrains Mono'',monospace;background:#f6f8fa;padding:1px 5px;border-radius:4px;font-size:14px">.md</code> file and it reads like a finished document.</div><div style="font-size:22px;font-weight:600;border-bottom:1px solid #d1d9e0;padding-bottom:4px">What a good page needs</div></div>'
-      at:
-      - 256
-      - 140
-      - 508
-      - 296
-    - id: dlg
-      type: html
-      src:
-        html: '<div style="font-family:Inter,sans-serif;width:300px;height:150px;background:#fff;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:18px 22px;box-sizing:border-box;color:#1f2328;font-size:15px"><div style="font-size:18px;font-weight:600;margin-bottom:10px">Print</div><div style="display:flex;justify-content:space-between;border:1px solid #d1d9e0;border-radius:6px;padding:6px 10px">Destination<b>Save as PDF</b></div><div style="position:absolute;right:22px;bottom:16px;background:#0969da;color:#fff;padding:6px 18px;border-radius:6px;font-weight:600">Save</div></div>'
-      at:
-      - 250
-      - 200
-      - 300
-      - 150
-    - id: ptr
-      type: cursor
-      at:
-      - 560
-      - 330
-    - id: ts
-      type: toast
-      kind: success
-      text: Saved field-notes.pdf
-      at:
-      - 270
-      - 380
-      - 260
-      - 44
-    timeline:
-    - at: 0
-      target: hd
-      action: fade-in
-      dur: 0.4
-    - at: 0.0
-      target: w2
-      action: fade-in
-      dur: 0.01
-    - at: 0.02
-      target: w2
-      action: fade-out
-      dur: 0.01
-    - at: 0.8
-      target: w2
-      action: fade-in
-      dur: 0.4
-    - at: 2.2
-      target: ptr
-      action: move
-      to:
-      - 44
-      - 112
-      dur: 0.6
-    - at: '+0'
-      target: ptr
-      action: click
-    - at: 2.9
-      target: ol
-      action: slide-in
-      from: left
-      dur: 0.5
-    - at: 2.9
-      target: s2
-      action: fade-in
-      dur: 0.5
-    - at: 2.9
-      target: s1
-      action: fade-out
-      dur: 0.5
-    - at: 3.3
-      target: ptr
-      action: move
-      to:
-      - 716
-      - 112
-      dur: 0.6
-    - at: '+0'
-      target: ptr
-      action: click
-    - at: '+0.1'
-      target: dlg
-      action: pop-in
-      dur: 0.3
-    - at: '+0.2'
-      target: ptr
-      action: move
-      to:
-      - 495
-      - 322
-      dur: 0.6
-    - at: '+0'
-      target: ptr
-      action: click
-    - at: '+0.1'
-      target: dlg
-      action: fade-out
-      dur: 0.3
-    - at: '+0'
-      target: ts
-      action: slide-in
-      from: bottom
-      dur: 0.4
-- dur: 3
-  outro:
-    text: Nacho Viewer
-    cmd: sudo snap install nacho-viewer
-    url: github.com/nuncaeslupus/nacho-viewer
+              &gt; [!TIP]
+
+              &gt; Open any `.md` file and it reads like a finished document.</div>'
+          at:
+          - 44
+          - 110
+          - 712
+          - 250
+        - { id: b1, type: badge, text: "✗ # and ** everywhere", color: "#ff6b6b", at: [180, 374] }
+        - { id: b2, type: badge, text: "✗ no layout", color: "#ff6b6b", at: [470, 374] }
+      timeline:
+        - { at: 0.1, target: head, action: fade-in, dur: 0.4 }
+        - { at: 0.5, target: wrong, action: fade-in, dur: 0.3 }
+        - { at: 0.8, target: raw, action: fade-in, dur: 0.3 }
+        - { at: 1.8, target: b1, action: pop-in, dur: 0.3 }
+        - { at: 2.3, target: b2, action: pop-in, dur: 0.3 }
+
+  # The same file, from its symbols (View source) to the page.
+  - id: page
+    dur: 5.6
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: head, type: html, src: { html: '<div style="width:800px;height:52px;display:flex;align-items:center;justify-content:center;gap:14px;font:800 34px Inter,sans-serif;color:#f3e9d2;white-space:nowrap"><svg width="44" height="44" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="13" fill="#2f9e62" stroke="none"/><path d="M6 13l5 5 9-10"/></svg><span>With Nacho Viewer, you just read</span></div>' }, at: [0, 10, 800, 52] }
+        - { id: src, type: image, src: shots/source.png, at: [20, 72, 760, 366] }
+        - { id: pg, type: image, src: shots/page.png, at: [20, 72, 760, 366] }
+      timeline:
+        - { at: 0.1, target: head, action: fade-in, dur: 0.4 }
+        - { at: 0.5, target: src, action: fade-in, dur: 0.3 }
+        - { at: 2.0, target: pg, action: wipe-in, from: top, dur: 1.2, ease: in-out }
+
+  # What GitHub draws, drawn here too.
+  - id: rich
+    dur: 4.6
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: head, type: text, text: "Alerts, math and diagrams", font: heading, size: 32, weight: 800, align: center, color: "ink", at: [0, 12, 800, 46] }
+        - { id: pg, type: image, src: shots/rich.png, at: [20, 72, 760, 366] }
+      timeline:
+        - { at: 0.1, target: head, action: fade-in, dur: 0.4 }
+        - { at: 0.5, target: pg, action: fade-in, dur: 0.4 }
+
+  # The toolbar button that fills the window.
+  - id: width
+    dur: 6
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: head, type: text, text: "One click to use the full width", font: heading, size: 32, weight: 800, align: center, color: "ink", at: [0, 12, 800, 46] }
+        - { id: a, type: image, src: shots/table.png, at: [20, 72, 760, 366] }
+        - { id: b, type: image, src: shots/table-wide.png, at: [20, 72, 760, 366] }
+        - { id: ptr, type: cursor, at: [560, 380] }
+      timeline:
+        - { at: 0.1, target: head, action: fade-in, dur: 0.4 }
+        - { at: 0.4, target: a, action: fade-in, dur: 0.3 }
+        - { at: 1.6, target: ptr, action: move, to: [438, 106], dur: 0.9 }
+        - { at: 2.6, target: ptr, action: click }
+        - { at: 2.8, target: b, action: fade-in, dur: 0.4 }
+
+  # Both looks, half and half.
+  - id: dark
+    dur: 4.8
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: head, type: text, text: "Light and dark", font: heading, size: 32, weight: 800, align: center, color: "ink", at: [0, 12, 800, 46] }
+        - { id: a, type: image, src: shots/page.png, at: [20, 72, 760, 366] }
+        - { id: b, type: image, src: shots/dark.png, at: [20, 72, 760, 366] }
+        - { id: hide, type: group, items: [b], at: [400, 72, 380, 366], clip: true }
+      timeline:
+        - { at: 0.1, target: head, action: fade-in, dur: 0.4 }
+        - { at: 0.4, target: a, action: fade-in, dur: 0.3 }
+        - { at: 1.6, target: hide, action: wipe-in, from: right, dur: 0.9, ease: in-out }
+
+  # The outline panel, then the print dialog.
+  - id: outline
+    dur: 6
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: head, type: text, text: "Tabs, outline and print", font: heading, size: 32, weight: 800, align: center, color: "ink", at: [0, 12, 800, 46] }
+        - { id: a, type: image, src: shots/outline.png, at: [20, 72, 760, 366] }
+        - { id: b, type: image, src: shots/print.png, at: [20, 72, 760, 366] }
+      timeline:
+        - { at: 0.1, target: head, action: fade-in, dur: 0.4 }
+        - { at: 0.4, target: a, action: fade-in, dur: 0.3 }
+        - { at: 3.0, target: b, action: fade-in, dur: 0.4 }
+
+  # How to get it.
+  - id: try
+    dur: 5
+    pace: hold
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: logo, type: image, src: logo.svg, at: [149, 84, 80, 80] }
+        - { id: name, type: html, src: { html: '<div style="font:800 60px/80px Inter,sans-serif;letter-spacing:-1.2px;color:#f3e9d2;white-space:nowrap">Nacho&nbsp;<span style="color:#e8742a">Viewer</span></div>' }, at: [247, 84, 415, 80] }
+        - { id: pill, type: shape, kind: rect, radius: 27, fill: panel, at: [156, 206, 488, 54] }
+        - { id: cmd, type: text, font: heading, size: 24, text: "Free, on GitHub Releases", align: center, at: [156, 216, 488, 34] }
+        - { id: url, type: text, text: github.com/nuncaeslupus/nacho-viewer, size: 20, align: center, at: [50, 286, 700, 30] }
+      timeline:
+        - { at: 0.1, target: logo, action: fade-in, dur: 0.4 }
+        - { at: 0.1, target: name, action: fade-in, dur: 0.4 }
+        - { at: 0.9, target: pill, action: fade-in, dur: 0.4 }
+        - { at: 0.9, target: cmd, action: fade-in, dur: 0.4 }
+        - { at: 1.3, target: url, action: fade-in, dur: 0.4 }
