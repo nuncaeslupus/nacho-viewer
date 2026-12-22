@@ -15,7 +15,7 @@ notify-debouncer-mini = "0.8"
 percent-encoding = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tauri = { version = "2", features = [] }
+tauri = { version = "2.13", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
@@ -24,9 +24,9 @@ url = "2"
 
 # Export prints through WebKitGTK; the versions Tauri already links.
 [target.'cfg(target_os = "linux")'.dependencies]
-gtk = "0.18"
+gtk = "0.19"
 lopdf = { version = "0.48.0", default-features = false }
-webkit2gtk = "2.0"
+webkit2gtk = "3"
 # Show in File Manager through the desktop portal; the version the opener plugin already links.
 zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
 

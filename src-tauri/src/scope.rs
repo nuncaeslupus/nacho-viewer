@@ -120,7 +120,7 @@ const PORTAL_DOCS: &str = "/run/flatpak/doc";
 #[cfg(target_os = "linux")]
 fn portal_host_path(id: &str) -> Option<PathBuf> {
     use gtk::gio;
-    use gtk::glib::{ToVariant, VariantTy};
+    use gtk::glib::{prelude::ToVariant, VariantTy};
     use std::os::unix::ffi::OsStrExt;
 
     let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
