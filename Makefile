@@ -63,7 +63,7 @@ hero:
 
 # The README promo video, demo/demo.gif: demo/board.yaml rendered by reelspec
 # (needs uv, Chromium and ffmpeg). REELSPEC picks the reelspec source.
-REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec@fb69317f3b560169a77abc6debeaeb9be6ee9ecc
+REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec@6a2257aeddeb95a1f45ad96f2de5f7752542c144
 demo: ## render the README promo video, demo/demo.gif
 	uvx --from $(REELSPEC) reelspec render demo/board.yaml --format gif -o demo/demo
 
