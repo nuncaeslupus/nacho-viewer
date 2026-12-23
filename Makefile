@@ -1,4 +1,4 @@
-.PHONY: sync dev dev-icon dist build lint format test clean hero update-skills demo
+.PHONY: sync dev dev-icon dist build lint format test clean hero update-skills demo store-assets
 
 CARGO = cd src-tauri && cargo
 
@@ -63,9 +63,12 @@ hero:
 
 # The README promo video, demo/demo.gif: demo/board.yaml rendered by reelspec
 # (needs uv, Chromium and ffmpeg). REELSPEC picks the reelspec source.
-REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec@3da0c16242bc60a531b0af1030430c82e207499b
+REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec@fb69317f3b560169a77abc6debeaeb9be6ee9ecc
 demo: ## render the README promo video, demo/demo.gif
 	uvx --from $(REELSPEC) reelspec render demo/board.yaml --format gif -o demo/demo
+
+store-assets: ## Snap Store screenshots (5 x 1920x1080) and banner (1920x640) in demo/store-pictures/snap/
+	uvx --from $(REELSPEC) reelspec pictures demo/store.yaml
 
 update-skills:
 	git subtree pull --prefix .claude/skills https://github.com/nuncaeslupus/my-skills.git main --squash

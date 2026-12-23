@@ -1,4 +1,5 @@
-// Photographs the real interface for demo/board.yaml into demo/shots/*.png:
+// Photographs the real interface for demo/board.yaml and demo/store.yaml (store-*) into
+// demo/shots/*.png:
 //   npm exec -- vite --mode e2e &   then   node demo/shots.mjs
 // Run it again when the toolbar or a dialog changes.
 import { createRequire } from "node:module";
@@ -6,11 +7,12 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 // Every picture is drawn 760x366 on the board; a wider window shows more, smaller.
-const sizes = { rich: 960, table: 1250, "table-wide": 1250 };
+const sizes = { rich: 960, table: 1250, "table-wide": 1250, "store-wide": 1200 };
 
 async function shot(name, { doc = "field-notes", scheme = "light", act } = {}) {
-  const width = sizes[name] ?? 760;
-  const viewport = { width, height: Math.round((width * 366) / 760) };
+  const store = name.startsWith("store-"); // drawn about 1100x530 in the store pictures
+  const width = sizes[name] ?? (store ? 1000 : 760);
+  const viewport = { width, height: Math.round(width * (store ? 0.48 : 366 / 760)) };
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2, colorScheme: scheme });
   await page.goto(`http://localhost:1420/demo/shots.html?doc=${doc}`);
   await page.waitForTimeout(1500);
@@ -36,4 +38,10 @@ await shot("table", { doc: "table" });
 await shot("table-wide", { doc: "table", act: (p) => p.keyboard.press("Control+9") });
 await shot("outline", { act: (p) => p.keyboard.press("Control+b") });
 await shot("print", { act: (p) => p.keyboard.press("Control+p") });
+await shot("store-page", { doc: "lisbon" });
+await shot("store-dark", { doc: "lisbon", scheme: "dark" });
+await shot("store-rich", { doc: "rich" });
+await shot("store-wide", { doc: "typefaces", act: (p) => p.keyboard.press("Control+9") });
+await shot("store-outline", { doc: "lisbon", act: (p) => p.keyboard.press("Control+b") });
+await shot("store-print", { doc: "lisbon", act: (p) => p.keyboard.press("Control+p") });
 await browser.close();

@@ -25,6 +25,23 @@ const files: Record<string, string> = {
     "# Typefaces at a glance",
     "| Typeface | Designer | Year | Style | Best for | Weights |\n| --- | --- | --- | --- | --- | --- |\n| EB Garamond | Georg Duffner | 2010 | Old-style serif | Long-form reading | 400 to 800 |\n| Figtree | Erik Kennedy | 2022 | Geometric sans | Interface labels | 300 to 900 |\n| JetBrains Mono | JetBrains | 2020 | Monospace | Code blocks | 100 to 800 |",
   ].join("\n\n"),
+  // The store pictures' documents: a trip, told in what Markdown can hold.
+  "/home/you/notes/lisbon.md": [
+    "# Lisbon weekend",
+    "An easy pace, mostly **on foot**, with a tram ride and one evening of music.",
+    "| Day | Morning | Afternoon | Evening |\n| --- | --- | --- | --- |\n| Saturday | Alfama | Tram 28 | Live fado |\n| Sunday | Belém | River walk | Sunset view |",
+    "> [!TIP]\n> Start Belém early, before the queues.",
+    "## Before you go",
+    "1. Book the fado dinner\n2. ==Pack shoes with grip==: the hills are steep",
+    "## Budget",
+    "To be agreed.",
+    "## Packing list",
+    "- [x] Tickets",
+  ].join("\n\n"),
+  "/home/you/notes/typefaces.md": [
+    "# Typefaces at a glance",
+    "| Typeface | Designer | Year | Style | Best for | Weights | Licence |\n| --- | --- | --- | --- | --- | --- | --- |\n| EB Garamond | Georg Duffner | 2010 | Old-style serif | Long-form reading | 400–800 | OFL |\n| Figtree | Erik Kennedy | 2022 | Geometric sans | Interface labels | 300–900 | OFL |\n| Inter | Rasmus Andersson | 2017 | Neo-grotesque sans | Screens and apps | 100–900 | OFL |\n| JetBrains Mono | JetBrains | 2020 | Monospace | Code blocks | 100–800 | OFL |\n| Source Serif | Frank Grießhammer | 2014 | Transitional serif | Documents and print | 200–900 | OFL |",
+  ].join("\n\n"),
 };
 const name = new URLSearchParams(location.search).get("doc") ?? "field-notes";
 const root = document.getElementById("app") as HTMLElement;

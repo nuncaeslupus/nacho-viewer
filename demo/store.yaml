@@ -1,0 +1,31 @@
+# Store pictures (Snap Store: 5 screenshots 1920x1080 and the banner): one scene is one picture.
+# Drawn by `make store-assets` with reelspec, in the look of the README video (board.yaml).
+# demo/shots/store-*.png are photographs of the app, taken by demo/shots.mjs.
+version: 1
+title: Nacho Viewer store pictures
+stores: [snap]
+theme: theme.yaml
+defaults: { bg: { type: gradient, colors: [bg, panel, bg], motion: none } }
+scenes:
+  # 1. What it is, half in light and half in dark.
+  - canvas:
+      size: [1280, 720]
+      elements:
+        - { id: head, type: text, text: "A simple, lightweight Markdown viewer", font: heading, size: 52, weight: 700, align: center, at: [40, 36, 1200, 72] }
+        - { id: light, type: image, src: shots/store-page.png, radius: 12, at: [70, 140, 1140, 547] }
+        - { id: dark, type: image, src: shots/store-dark.png, radius: 12, at: [70, 140, 1140, 547] }
+        - { id: half, type: group, items: [dark], at: [616, 140, 594, 547], clip: true }
+  - shot: { text: "Alerts, math and diagrams", image: shots/store-rich.png, skin: none }
+  - shot: { text: One click to use the full width, image: shots/store-wide.png, skin: none }
+  - shot: { text: Tabs and an outline, image: shots/store-outline.png, skin: none }
+  - shot: { text: "Print it, or save it as PDF", image: shots/store-print.png, skin: none }
+
+  # The wide banner: the name, what it does and the app.
+  - for: banner
+    canvas:
+      size: [1920, 640]
+      elements:
+        - { id: logo, type: image, src: logo.svg, at: [110, 150, 120, 120] }
+        - { id: name, type: html, src: { html: '<div style="font:800 88px/120px Inter,sans-serif;letter-spacing:-2px;color:#f3e9d2;white-space:nowrap">Nacho&nbsp;<span style="color:#e8742a">Viewer</span></div>' }, at: [256, 150, 610, 120] }
+        - { id: big, type: text, text: "A simple, lightweight\nMarkdown viewer", font: heading, size: 54, weight: 700, align: left, at: [110, 318, 760, 146] }
+        - { id: page, type: image, src: shots/store-page.png, radius: 14, at: [900, 90, 960, 461] }
