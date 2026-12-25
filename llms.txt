@@ -2,7 +2,7 @@
 
 > Markdown, beautifully printed: a free, open-source Markdown viewer and reader for Linux, Windows and macOS.
 
-Nacho Viewer makes `.md` files read like a well-typeset document instead of plain text. Images and PDF pages come next; it stays a viewer, not an editor.
+Nacho Viewer makes `.md` files read like a well-typeset document instead of plain text. It stays a viewer, not an editor.
 
 ## Docs
 
