@@ -141,7 +141,7 @@ mod tests {
         let doc = dir.path().join("a.md");
         fs::write(&doc, b"ok \xff").unwrap();
         let mut scope = Scope::default();
-        scope.allow(&doc).unwrap();
+        crate::scope::open(&mut scope, &doc);
         assert_eq!(read_document(&scope, &doc).unwrap().text, "ok \u{fffd}");
 
         let big = dir.path().join("big.md");
@@ -166,7 +166,7 @@ mod tests {
             .unwrap();
         assert!(status.success());
         let mut scope = Scope::default();
-        scope.allow(&dir.path().join("a.md")).unwrap();
+        crate::scope::open(&mut scope, &dir.path().join("a.md"));
         assert_eq!(
             read_document(&scope, &fifo).unwrap_err().kind,
             ErrorKind::NotPermitted

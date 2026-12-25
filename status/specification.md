@@ -259,12 +259,17 @@ tab's sheet, never a dialog (D-11).
 
 - **Request**: none; **Response**: `{"paths": ["/abs/a.md", "/abs/b.md"]}`, the files of the app's own launch (CLI arguments, file association), already in scope. The frontend calls it once at startup; a second call returns `{"paths": []}`. Files from a second launch arrive through `open-files`, and dropped files through the drag-drop event.
 
-#### Command `read_document(path: string)`
+#### Commands `open_tab()` / `close_tab(tab: number)`
+
+- **Response**: `open_tab` gives the new tab's token, never reused; `close_tab` gives `null`. The token owns the read grant: the frontend may read from a folder exactly while an open tab shows a document in it. Loading the page anew closes every tab.
+
+#### Command `read_document(path: string, tab: number, load: number)`
 
 - **Auth**: internal only. `path` must be a file the user opened (CLI, Open dialog, drop, file
-  association, recent files) or a `.md` file under the folder of one; anything else is
-  `not_permitted`.
-- **Request**: `{"path": "/home/u/notes/readme.md"}`
+  association, recent files) or a `.md` file under an open tab's folder; anything else is
+  `not_permitted`, and so is a `tab` that is not open. The tab's grant moves to the document's
+  folder. `load` rises with each of the tab's loads: an older one arriving late moves nothing.
+- **Request**: `{"path": "/home/u/notes/readme.md", "tab": 1, "load": 1}`
 - **Response**: `{"path": "/home/u/notes/readme.md", "text": "# Title\n…", "mtime_ms": 1792000000000}`.
   Invalid UTF-8 is decoded lossily (U+FFFD), not refused.
 - **Errors**: `not_found`, `not_permitted` (also for anything that is not a regular file, such as a FIFO), `too_large` (over 20 MB), `io`.
@@ -272,7 +277,7 @@ tab's sheet, never a dialog (D-11).
 
 #### Command `read_svg(path: string)`
 
-- **Auth**: internal only. `path` must end in `.svg` and sit under the folder of an opened document.
+- **Auth**: internal only. `path` must end in `.svg` and sit under an open tab's folder.
 - **Request**: `{"path": "/home/u/notes/diagrams/flow.svg"}`
 - **Response**: `{"svg": "<svg …>…</svg>"}`. The frontend sanitises it (DOMPurify SVG profile) before inlining.
 - **Errors**: `not_found`, `not_permitted`, `too_large` (over 2 MB; the image then falls back to `<img>`), `io`.
@@ -309,7 +314,7 @@ tab's sheet, never a dialog (D-11).
 
 | Caller | Callee | Protocol | Contract | Failure handling |
 |--------|--------|----------|----------|-----------------|
-| Web frontend | Rust core | Tauri IPC command | `take_open_files`, `read_document`, `read_svg`, `watch`, `unwatch`, `get_config`, `set_config`, `read_user_css`, `open_external` | `IpcError` rendered in the tab, no dialog |
+| Web frontend | Rust core | Tauri IPC command | `take_open_files`, `open_tab`, `close_tab`, `read_document`, `read_svg`, `watch`, `unwatch`, `get_config`, `set_config`, `read_user_css`, `open_external` | `IpcError` rendered in the tab, no dialog |
 | Rust core | Web frontend | Tauri IPC event | `open-files`, `document-changed` | Frontend ignores events for paths with no tab |
 | Web frontend | Local images | `image://localhost/<path>` (`convertFileSrc(path, "image")`), served by the Rust core | Each request checked: canonical path (symlinks resolved) under an opened document's folder, image extensions only (`png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`, `bmp`, `ico`, `svg`), regular files up to 50 MB; responses carry `nosniff` and a `sandbox` CSP. Not Tauri's asset protocol: its scope grants whole folders of any file type | Broken-image placeholder (403/404/413) |
 | Web frontend | Remote images | HTTPS from the webview | Allowed only when `remoteImages` is true; when off, remote sources are removed before insertion and a meta CSP narrows `img-src` (turning it back on reloads the window) | Broken-image placeholder |

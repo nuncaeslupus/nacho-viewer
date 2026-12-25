@@ -60,7 +60,13 @@ export interface Backend {
   /** The system print dialog over the same page as the PDF; `false` where the webview's own
    * print is used instead. */
   printDocument(): Promise<boolean>;
-  readDocument(path: string): Promise<Doc>;
+  /** A new tab's token. The core lets the page read the folder of the document each open tab
+   * shows, and no other, so every `openTab` needs its `closeTab`. */
+  openTab(): Promise<number>;
+  closeTab(tab: number): Promise<void>;
+  /** Reads a document into `tab`; `load` rises with each of the tab's loads, so the core can tell
+   * a read the tab has moved on from. */
+  readDocument(path: string, tab: number, load: number): Promise<Doc>;
   /** The markup of a local SVG, for inlining after sanitising (2 MB cap). */
   readSvg(path: string): Promise<string>;
   /** The `image:` protocol URL of a local image, for `<img src>`. */
@@ -103,7 +109,9 @@ export const tauriBackend: Backend = {
   exportPdf: (path, marks) => invoke<void>("export_pdf", { path, marks }),
   previewPdf: (name, marks) => invoke<void>("preview_pdf", { name, marks }),
   printDocument: () => invoke<boolean>("print_document"),
-  readDocument: (path) => invoke<Doc>("read_document", { path }),
+  openTab: () => invoke<number>("open_tab"),
+  closeTab: (tab) => invoke<void>("close_tab", { tab }),
+  readDocument: (path, tab, load) => invoke<Doc>("read_document", { path, tab, load }),
   readSvg: (path) => invoke<{ svg: string }>("read_svg", { path }).then((r) => r.svg),
   imageUrl: (path) => convertFileSrc(path, "image"),
   getConfig: () => invoke<Config>("get_config"),

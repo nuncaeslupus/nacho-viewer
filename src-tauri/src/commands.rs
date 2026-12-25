@@ -5,7 +5,7 @@ use crate::export;
 use crate::external;
 use crate::help;
 use crate::image;
-use crate::scope::{self, Scope};
+use crate::scope::{self, Scope, TabId};
 use crate::updater;
 use crate::watch::{self, Registry};
 use notify_debouncer_mini::notify::{RecommendedWatcher, RecursiveMode};
@@ -55,7 +55,7 @@ impl AppState {
 
         let mut scope = Scope::guarded();
         for recent in config::load(&config_dir.join("config.json")).recent_files {
-            scope.allow_recent(Path::new(&recent));
+            scope.allow(Path::new(&recent));
         }
         Ok(Self {
             scope: Mutex::new(scope),
@@ -74,9 +74,14 @@ impl AppState {
         open_in_scope(&mut lock(&self.scope), paths)
     }
 
-    /// Dropped files: the `open-files` payload for those the scope accepted, if any.
+    /// Dropped files: the `open-files` payload, if there is any file among them.
     pub fn dropped(&self, paths: &[PathBuf]) -> Option<OpenFiles> {
         dropped_files(&mut lock(&self.scope), paths)
+    }
+
+    /// The page loaded, at launch or again (a new language, remote images): it has no tabs yet.
+    pub fn page_loaded(&self) {
+        lock(&self.scope).close_all_tabs();
     }
 
     /// An `image:` protocol request; the scope lock covers only the check.
@@ -363,14 +368,20 @@ pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), IpcErro
     updater::install(&app).await
 }
 
-/// Brings files into `scope` and returns the canonical paths it accepted.
+/// Brings files into `scope` and returns their canonical paths. A file that is not Markdown is
+/// returned too, though the scope refused it: the page tells the user it cannot be opened.
 fn open_in_scope<P: AsRef<Path>>(
     scope: &mut Scope,
     paths: impl IntoIterator<Item = P>,
 ) -> Vec<String> {
     paths
         .into_iter()
-        .filter_map(|p| scope.allow(&scope::host_path(p.as_ref())))
+        .filter_map(|p| {
+            let path = scope::host_path(p.as_ref());
+            scope
+                .allow(&path)
+                .or_else(|| scope::resolve(&path).filter(|p| !p.is_dir()))
+        })
         .map(|p| p.display().to_string())
         .collect()
 }
@@ -383,23 +394,35 @@ fn picked_files(scope: &mut Scope, picked: Vec<FilePath>) -> OpenFiles {
     }
 }
 
-/// Only the paths the scope accepted are emitted, and nothing when it accepted none.
+/// Only files are emitted, and nothing when there are none.
 fn dropped_files(scope: &mut Scope, paths: &[PathBuf]) -> Option<OpenFiles> {
     let paths = open_in_scope(scope, paths);
     (!paths.is_empty()).then_some(OpenFiles { paths })
 }
 
+/// A new tab's token, which `read_document` takes and `close_tab` ends.
 #[tauri::command]
-pub async fn read_document(path: String, state: State<'_, AppState>) -> Result<Document, IpcError> {
+pub fn open_tab(state: State<'_, AppState>) -> TabId {
+    lock(&state.scope).open_tab()
+}
+
+/// The tab closed: its folder is no longer readable, unless another tab shows a document in it.
+#[tauri::command]
+pub fn close_tab(tab: TabId, state: State<'_, AppState>) {
+    lock(&state.scope).close_tab(tab);
+}
+
+/// Reads a document into `tab`, whose folder grant moves to the document's folder. `load` numbers
+/// the tab's loads, so one the tab has moved on from does not move the grant back.
+#[tauri::command]
+pub async fn read_document(
+    path: String,
+    tab: TabId,
+    load: u64,
+    state: State<'_, AppState>,
+) -> Result<Document, IpcError> {
     // The scope lock covers only the check; the read itself runs without it.
-    let path = {
-        let mut scope = lock(&state.scope);
-        let path = scope.check_document(Path::new(&path))?;
-        // Opening records the document and grants its folder: a recent file's folder opens now,
-        // not at launch, and a linked document outlives the folder grant that admitted it.
-        scope.allow(&path);
-        path
-    };
+    let path = lock(&state.scope).load_in_tab(tab, load, Path::new(&path))?;
     document::read_file(&path)
 }
 
@@ -411,13 +434,7 @@ pub async fn read_svg(path: String, state: State<'_, AppState>) -> Result<Svg, I
 
 #[tauri::command]
 pub fn watch(path: String, state: State<'_, AppState>) -> Result<(), IpcError> {
-    let path = {
-        let mut scope = lock(&state.scope);
-        let path = scope.check_document(Path::new(&path))?;
-        // Another tab's close may have just revoked this folder; this tab is open now.
-        scope.allow(&path);
-        path
-    };
+    let path = lock(&state.scope).check_document(Path::new(&path))?;
     let Some(folder) = lock(&state.watched).add(&path) else {
         return Ok(());
     };
@@ -425,11 +442,8 @@ pub fn watch(path: String, state: State<'_, AppState>) -> Result<(), IpcError> {
         .watcher()
         .watch(&folder, RecursiveMode::NonRecursive);
     result.map_err(|e| {
-        // The page never unwatches a failed watch, so the folder's grant ends here when this
-        // was its only tab.
-        if let Some(folder) = lock(&state.watched).remove(&path) {
-            lock(&state.scope).revoke_folder(&folder);
-        }
+        // The page never unwatches a failed watch, so its count ends here.
+        lock(&state.watched).remove(&path);
         IpcError::new(ErrorKind::Io, format!("{}: {e}", folder.display()))
     })
 }
@@ -442,8 +456,6 @@ pub fn unwatch(path: String, state: State<'_, AppState>) {
     let path = scope::resolve(&path).unwrap_or(path);
     let folder = lock(&state.watched).remove(&path);
     if let Some(folder) = folder {
-        // The folder's last watched tab closed: its read grant ends with it.
-        lock(&state.scope).revoke_folder(&folder);
         let _ = lock(&state.debouncer).watcher().unwatch(&folder);
     }
 }
@@ -597,7 +609,7 @@ mod tests {
     }
 
     #[test]
-    fn test_drop_emits_only_accepted_paths() {
+    fn test_drop_emits_files_and_admits_only_markdown() {
         let dir = tempfile::tempdir().unwrap();
         // The app's paths are plain (no `\\?\` prefix on Windows), so are the expected ones.
         let dir = dunce::canonicalize(dir.path()).unwrap();
@@ -605,10 +617,20 @@ mod tests {
         fs::write(&doc, "# a").unwrap();
         let mut scope = Scope::default();
 
-        let dropped = [dir.clone(), PathBuf::from("rel.md"), doc.clone()];
+        // A file that is not Markdown reaches the page, for its notice, but not the scope.
+        let other = dir.join("b.txt");
+        fs::write(&other, "b").unwrap();
+
+        let dropped = [
+            dir.clone(),
+            PathBuf::from("rel.md"),
+            doc.clone(),
+            other.clone(),
+        ];
         let event = dropped_files(&mut scope, &dropped).unwrap();
-        assert_eq!(event.paths, [doc.display().to_string()]);
+        assert_eq!(event.paths, [&doc, &other].map(|p| p.display().to_string()));
         assert!(scope.is_opened(&doc));
+        assert!(!scope.is_opened(&other));
         assert!(dropped_files(&mut scope, std::slice::from_ref(&dir)).is_none());
     }
 }

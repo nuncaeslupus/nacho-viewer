@@ -6,6 +6,8 @@ import { type Entry, History } from "./links";
 import type { Section } from "./outline";
 
 export interface Tab {
+  /** The core's token for the tab: it holds the read grant on the folder of the tab's file. */
+  id: Promise<number>;
   history: History;
   /** The tab's entry in the tab strip, and the file name on it. */
   handle: HTMLElement;
@@ -31,8 +33,9 @@ export const pathOf = (tab: Tab) => tab.history.current.path;
 /** What the tab shows: the rendered sheet, or its source. */
 export const shown = (tab: Tab) => (tab.source.hidden ? tab.sheet : tab.source);
 
-/** The tab's elements, not yet in the window: `menu` is its ▾, `close` its X. */
+/** The tab `id` and its elements, not yet in the window: `menu` is its ▾, `close` its X. */
 export function buildTab(
+  id: Promise<number>,
   entry: Entry,
   close: HTMLButtonElement,
 ): { tab: Tab; menu: HTMLButtonElement } {
@@ -53,6 +56,7 @@ export function buildTab(
   source.hidden = true;
   canvas.append(sheet, source);
   const tab: Tab = {
+    id,
     history: new History(entry),
     handle,
     label,

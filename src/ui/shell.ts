@@ -256,7 +256,7 @@ export class Shell {
     for (const stop of this.unlisten) stop();
     this.stopResize();
     this.canvasWidth?.disconnect();
-    for (const tab of this.tabs) this.watch(tab, null);
+    for (const tab of this.tabs) this.release(tab);
     clearTimeout(this.noticeTimer);
     this.find.dispose();
     if (this.saveTimer !== undefined) this.writeSettings();
@@ -457,7 +457,7 @@ export class Shell {
     // A tab closed, moved on or reloaded again while its read was in flight takes no result.
     const live = () => !this.disposed && this.tabs.includes(tab) && tab.loads === seq;
     try {
-      const doc = await this.read(entry);
+      const doc = await this.read(entry, await tab.id, seq);
       if (!live()) return;
       tab.text = doc.text;
       if (!tab.source.hidden) tab.source.textContent = doc.text;
@@ -525,11 +525,11 @@ export class Shell {
   }
 
   /** Reads the entry's file, or the first of its alternates that exists. */
-  private async read(entry: Entry): Promise<Doc> {
+  private async read(entry: Entry, tab: number, load: number): Promise<Doc> {
     let first: unknown;
     for (const path of [entry.path, ...(entry.alternates ?? [])]) {
       try {
-        const doc = await this.backend.readDocument(path);
+        const doc = await this.backend.readDocument(path, tab, load);
         entry.path = path;
         entry.alternates = undefined;
         return doc;
@@ -615,6 +615,12 @@ export class Shell {
     tab.watched = path
       ? { path, stop: watchFile(this.backend, path, () => this.show(strings.notices.watchFailed)) }
       : undefined;
+  }
+
+  /** Ends what the core holds for a tab that closes: its watch and its folder's read grant. */
+  private release(tab: Tab): void {
+    this.watch(tab, null);
+    void tab.id.then((id) => this.backend.closeTab(id)).catch(() => {});
   }
 
   /** Theme and zoom: applied at once, kept in the config (when it could be read) after `delay`.
@@ -723,7 +729,7 @@ export class Shell {
 
   private addTab(entry: Entry): Tab {
     const close = this.actionButton("closeTab", "tab-close");
-    const { tab, menu } = buildTab(entry, close);
+    const { tab, menu } = buildTab(this.backend.openTab(), entry, close);
     const { handle, canvas } = tab;
     tab.label.addEventListener("click", () => this.activate(tab));
     menu.addEventListener("click", () => {
@@ -836,7 +842,7 @@ export class Shell {
     const index = this.tabs.indexOf(tab);
     this.tabs.splice(index, 1);
     this.canvasWidth?.unobserve(tab.canvas);
-    this.watch(tab, null);
+    this.release(tab);
     tab.handle.remove();
     tab.canvas.remove();
     if (this.active === tab) this.active = this.tabs[Math.min(index, this.tabs.length - 1)] ?? null;
