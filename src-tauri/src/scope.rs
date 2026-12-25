@@ -1,18 +1,31 @@
 use crate::error::IpcError;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-/// What the frontend may read: the files the user opened, and Markdown files under their folders.
+/// What the frontend may read: the files the user opened, and what lies under the folders of the
+/// open tabs. A folder is readable exactly while a tab shows a document in it.
 #[derive(Debug, Default)]
 pub struct Scope {
     files: HashSet<PathBuf>,
-    /// Folders whose whole tree the frontend may read from (images, SVGs, linked Markdown).
-    folders: HashSet<PathBuf>,
-    /// Folders too broad to grant as a tree (a filesystem root, the home folder): only their
-    /// direct children are readable, never what lies below.
-    flat_folders: HashSet<PathBuf>,
+    /// The open tabs by token. Tokens are never reused, so a late call for a closed tab finds
+    /// nothing.
+    tabs: HashMap<TabId, Tab>,
+    last_tab: TabId,
     /// Extra broad folders beyond a filesystem root, e.g. the home folder and its parent.
     broad: Vec<PathBuf>,
+}
+
+/// The token of an open tab.
+pub type TabId = u64;
+
+#[derive(Debug, Default)]
+struct Tab {
+    /// The folder of the document the tab shows: the frontend may read images, SVGs and linked
+    /// Markdown from it.
+    folder: Option<PathBuf>,
+    /// The page's number for the newest load seen. Reads run concurrently, so an older one can
+    /// arrive late; it must not take the tab back to the folder it left.
+    load: u64,
 }
 
 impl Scope {
@@ -31,33 +44,52 @@ impl Scope {
         }
     }
 
-    /// Records a file the user opened and returns its canonical path. A folder is refused.
+    /// Makes a Markdown file the user opened, now or in an earlier run, readable as a document
+    /// and returns its canonical path. Its folder stays closed until a tab loads the file
+    /// (`load_in_tab`). Anything but a Markdown file is refused.
     pub fn allow(&mut self, path: &Path) -> Option<PathBuf> {
-        let path = resolve(path).filter(|p| !p.is_dir())?;
-        let folder = path.parent()?.to_path_buf();
-        if folder.parent().is_none() || self.broad.contains(&folder) {
-            self.flat_folders.insert(folder);
-        } else {
-            self.folders.insert(folder);
-        }
+        let path = resolve(path).filter(|p| is_markdown(p) && !p.is_dir())?;
         self.files.insert(path.clone());
         Some(path)
     }
 
-    /// A recent file from the config: readable as a document, but its folder stays closed until
-    /// the user opens it (`allow`, once `check_document` passed), so a launch grants no folder
-    /// trees.
-    pub fn allow_recent(&mut self, path: &Path) {
-        if let Some(path) = resolve(path).filter(|p| !p.is_dir()) {
-            self.files.insert(path);
-        }
+    /// A new tab, which grants nothing until it loads a document.
+    pub fn open_tab(&mut self) -> TabId {
+        self.last_tab += 1;
+        self.tabs.insert(self.last_tab, Tab::default());
+        self.last_tab
     }
 
-    /// The last tab of `folder` closed: its tree is no longer readable. Opened files stay
-    /// documents (as a recent file does), so reopening one grants the folder again.
-    pub fn revoke_folder(&mut self, folder: &Path) {
-        self.folders.remove(folder);
-        self.flat_folders.remove(folder);
+    /// Checks `path` as `check_document` does and moves the tab's grant to its folder; a refused
+    /// path leaves the tab without one. The document stays readable after the tab closes (as a
+    /// recent file does), so going back or reopening it grants the folder again.
+    pub fn load_in_tab(&mut self, id: TabId, load: u64, path: &Path) -> Result<PathBuf, IpcError> {
+        let checked = self.check_document(path);
+        let tab = self
+            .tabs
+            .get_mut(&id)
+            .ok_or_else(|| IpcError::not_permitted(path))?;
+        if load >= tab.load {
+            tab.load = load;
+            tab.folder = checked
+                .as_ref()
+                .ok()
+                .and_then(|p| p.parent())
+                .map(Path::to_path_buf);
+        }
+        let path = checked?;
+        self.files.insert(path.clone());
+        Ok(path)
+    }
+
+    /// The tab's grant ends with it.
+    pub fn close_tab(&mut self, id: TabId) {
+        self.tabs.remove(&id);
+    }
+
+    /// The page was loaded anew: the tabs of the one before are gone, and it could not close them.
+    pub fn close_all_tabs(&mut self) {
+        self.tabs.clear();
     }
 
     pub fn is_opened(&self, path: &Path) -> bool {
@@ -80,7 +112,7 @@ impl Scope {
         }
     }
 
-    /// The canonical path of an image (by extension) under an opened document's folder, or
+    /// The canonical path of an image (by extension) under an open tab's folder, or
     /// `not_permitted`.
     pub fn check_image(&self, path: &Path) -> Result<PathBuf, IpcError> {
         resolve(path)
@@ -88,7 +120,7 @@ impl Scope {
             .ok_or_else(|| IpcError::not_permitted(path))
     }
 
-    /// The canonical path of an SVG under an opened document's folder, or `not_permitted`.
+    /// The canonical path of an SVG under an open tab's folder, or `not_permitted`.
     pub fn check_svg(&self, path: &Path) -> Result<PathBuf, IpcError> {
         resolve(path)
             .filter(|p| has_extension(p, &["svg"]) && self.in_folders(p))
@@ -96,8 +128,22 @@ impl Scope {
     }
 
     fn in_folders(&self, path: &Path) -> bool {
-        path.ancestors().skip(1).any(|a| self.folders.contains(a))
-            || path.parent().is_some_and(|p| self.flat_folders.contains(p))
+        self.tabs
+            .values()
+            .filter_map(|t| t.folder.as_deref())
+            .any(|folder| {
+                if self.is_broad(folder) {
+                    path.parent() == Some(folder)
+                } else {
+                    path != folder && path.starts_with(folder)
+                }
+            })
+    }
+
+    /// Folders too broad to grant as a tree (a filesystem root, the home folder): only their
+    /// direct children are readable, never what lies below.
+    fn is_broad(&self, folder: &Path) -> bool {
+        folder.parent().is_none() || self.broad.iter().any(|b| b == folder)
     }
 }
 
@@ -180,11 +226,107 @@ fn has_extension(path: &Path, extensions: &[&str]) -> bool {
 }
 
 #[cfg(test)]
+/// Opens `path` as the user does and loads it in a new tab.
+pub fn open(scope: &mut Scope, path: &Path) -> TabId {
+    scope.allow(path).unwrap();
+    let tab = scope.open_tab();
+    scope.load_in_tab(tab, 1, path).unwrap();
+    tab
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::document::{read_document, read_svg, MAX_SVG_BYTES};
     use crate::error::ErrorKind;
     use std::fs;
+
+    /// A small deterministic generator (SplitMix64), so a failing sequence can be replayed.
+    struct Rng(u64);
+
+    impl Rng {
+        fn below(&mut self, n: usize) -> usize {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            ((z ^ (z >> 31)) % n as u64) as usize
+        }
+    }
+
+    #[test]
+    fn test_grants_match_open_tabs() {
+        let root = tempfile::tempdir().unwrap();
+        let root = dunce::canonicalize(root.path()).unwrap();
+        let folders: Vec<PathBuf> = (0..4).map(|i| root.join(format!("f{i}"))).collect();
+        for folder in &folders {
+            fs::create_dir(folder).unwrap();
+            for name in ["a.md", "b.md", "pic.png", "data.txt"] {
+                fs::write(folder.join(name), "x").unwrap();
+            }
+        }
+        let outside = root.join("never-opened.md");
+        fs::write(&outside, "x").unwrap();
+
+        for seed in 0..200 {
+            let mut rng = Rng(seed);
+            let mut scope = Scope::default();
+            let mut registry = crate::watch::Registry::default();
+            // The model: each open tab, its newest load and the folder it should grant.
+            let mut tabs: Vec<(TabId, u64, Option<usize>)> = Vec::new();
+            for step in 0..60 {
+                let f = rng.below(folders.len());
+                let doc = folders[f].join(["a.md", "b.md"][rng.below(2)]);
+                let pick = (!tabs.is_empty()).then(|| rng.below(tabs.len().max(1)));
+                match (rng.below(9), pick) {
+                    // Opened by the user, with no tab yet, or never one.
+                    (0, _) => assert!(scope.allow(&doc).is_some()),
+                    (1, _) => assert!(scope.allow(&folders[f].join("data.txt")).is_none()),
+                    (2, _) => tabs.push((scope.open_tab(), 0, None)),
+                    (3 | 4, Some(t)) => {
+                        scope.allow(&doc);
+                        let (id, load, folder) = &mut tabs[t];
+                        *load += 1;
+                        scope.load_in_tab(*id, *load, &doc).unwrap();
+                        *folder = Some(f);
+                    }
+                    // A load the tab has moved on from arrives late.
+                    (5, Some(t)) if tabs[t].1 > 0 => {
+                        let _ = scope.load_in_tab(tabs[t].0, tabs[t].1 - 1, &doc);
+                    }
+                    (6, Some(t)) => {
+                        let (id, load, folder) = &mut tabs[t];
+                        *load += 1;
+                        assert!(scope.load_in_tab(*id, *load, &outside).is_err());
+                        *folder = None;
+                    }
+                    // A watch that fails is counted, then dropped, and leaves the grants alone.
+                    (7, _) => {
+                        registry.add(&doc);
+                        registry.remove(&doc);
+                    }
+                    (8, Some(t)) => {
+                        let (id, load, _) = tabs.swap_remove(t);
+                        scope.close_tab(id);
+                        // Its read was still in flight.
+                        assert!(scope.load_in_tab(id, load + 1, &doc).is_err());
+                    }
+                    _ => {}
+                }
+                for (i, folder) in folders.iter().enumerate() {
+                    assert_eq!(
+                        scope.check_image(&folder.join("pic.png")).is_ok(),
+                        tabs.iter().any(|(_, _, granted)| *granted == Some(i)),
+                        "seed {seed}, step {step}, folder {i}: {tabs:?}"
+                    );
+                }
+            }
+            scope.close_all_tabs();
+            for folder in &folders {
+                assert!(scope.check_image(&folder.join("pic.png")).is_err());
+            }
+        }
+    }
 
     #[test]
     fn test_resolve_gives_plain_paths_the_page_can_join() {
@@ -225,12 +367,12 @@ mod tests {
         fs::write(notes.join("other.md"), "# o").unwrap();
 
         let mut scope = Scope::default();
-        scope.allow_recent(&notes.join("readme.md"));
+        scope.allow(&notes.join("readme.md")).unwrap();
         assert!(scope.check_document(&notes.join("readme.md")).is_ok());
         assert!(scope.check_image(&notes.join("pic.png")).is_err());
         assert!(scope.check_document(&notes.join("other.md")).is_err());
 
-        scope.allow(&notes.join("readme.md"));
+        open(&mut scope, &notes.join("readme.md"));
         assert!(scope.check_image(&notes.join("pic.png")).is_ok());
     }
 
@@ -243,11 +385,11 @@ mod tests {
         fs::write(notes.join("pic.png"), "x").unwrap();
 
         let mut scope = Scope::default();
-        scope.allow(&notes.join("readme.md")).unwrap();
-        scope.revoke_folder(&notes);
+        let tab = open(&mut scope, &notes.join("readme.md"));
+        scope.close_tab(tab);
         assert!(scope.check_image(&notes.join("pic.png")).is_err());
         assert!(scope.check_document(&notes.join("readme.md")).is_ok());
-        scope.allow(&notes.join("readme.md"));
+        open(&mut scope, &notes.join("readme.md"));
         assert!(scope.check_image(&notes.join("pic.png")).is_ok());
     }
 
@@ -261,11 +403,10 @@ mod tests {
         fs::write(notes.join("sub/pic.png"), "x").unwrap();
 
         let mut scope = Scope::default();
-        scope.allow(&notes.join("a.md")).unwrap();
-        // `b.md` is reached through a link: the folder grant admits it, and opening it records it.
-        let linked = scope.check_document(&notes.join("sub/b.md")).unwrap();
-        scope.allow(&linked).unwrap();
-        scope.revoke_folder(&notes);
+        let tab = open(&mut scope, &notes.join("a.md"));
+        // `b.md` is reached through a link: the folder grant admits it, and loading it records it.
+        let linked = scope.load_in_tab(tab, 2, &notes.join("sub/b.md")).unwrap();
+        assert!(!scope.in_folders(&notes.join("a.md")));
         assert!(scope.check_document(&linked).is_ok());
         assert!(scope.check_image(&notes.join("sub/pic.png")).is_ok());
     }
@@ -283,7 +424,7 @@ mod tests {
             broad: vec![home.clone()],
             ..Scope::default()
         };
-        scope.allow(&home.join("notes.md")).unwrap();
+        open(&mut scope, &home.join("notes.md"));
         assert!(scope.check_image(&home.join("pic.png")).is_ok());
         assert!(scope.check_image(&home.join("deep/er/secret.png")).is_err());
     }
@@ -307,7 +448,7 @@ mod tests {
         }
 
         let mut scope = Scope::default();
-        scope.allow(&notes.join("readme.md")).unwrap();
+        open(&mut scope, &notes.join("readme.md"));
 
         for ok in ["readme.md", "other.md", "sub/deep.md"] {
             assert!(read_document(&scope, &notes.join(ok)).is_ok(), "{ok}");
@@ -363,7 +504,7 @@ mod tests {
             .unwrap();
 
         let mut scope = Scope::default();
-        scope.allow(&notes.join("readme.md")).unwrap();
+        open(&mut scope, &notes.join("readme.md"));
 
         assert_eq!(
             read_svg(&scope, &notes.join("img/flow.svg")).unwrap().svg,

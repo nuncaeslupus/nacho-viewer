@@ -208,6 +208,25 @@ describe("live reload", () => {
     expect(state.watched["/n/b.md"]).toBe(0);
   });
 
+  it("test_tab_closed_while_loading_leaves_no_folder_grant", async () => {
+    const files = { "/n/a.md": "a", "/m/b.md": "b" };
+    const { root, shell, state } = await open(files, ["/n/a.md"]);
+    expect(Object.values(state.tabs)).toEqual(["/n/a.md"]);
+    const read = gate();
+    state.readGate = read.promise;
+    const loading = shell.openPaths(["/m/b.md"]);
+    await settle();
+    expect(Object.values(state.tabs)).toEqual(["/n/a.md", "/m/b.md"]);
+    root.querySelector<HTMLElement>(".tab.active .tab-close")?.click();
+    read.open();
+    await loading;
+    await settle();
+    expect(Object.values(state.tabs)).toEqual(["/n/a.md"]);
+    shell.dispose();
+    await settle();
+    expect(state.tabs).toEqual({});
+  });
+
   it("test_failed_watch_shows_notice_and_is_never_unwatched", async () => {
     const files = { "/n/a.md": "a" };
     const { root, shell, state } = await open(files, []);

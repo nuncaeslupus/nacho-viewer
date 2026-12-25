@@ -11,6 +11,7 @@ export function fakeBackend(files: Record<string, string>, launch: string[] = []
   let updateAvailable: (update: UpdateAvailable) => void = () => {};
   const mtimes: Record<string, number> = {};
   let clock = 1000;
+  let lastTab = 0;
   const state = {
     config: {
       version: 1,
@@ -51,6 +52,8 @@ export function fakeBackend(files: Record<string, string>, launch: string[] = []
     >,
     /** When set, reads wait for it. */
     readGate: undefined as Promise<void> | undefined,
+    /** The open tabs, and the path each last asked for: the core grants those files' folders. */
+    tabs: {} as Record<number, string>,
     /** Watchers per path, as the core counts them. */
     watched: {} as Record<string, number>,
     /** Paths whose `watch` rejects. */
@@ -100,8 +103,17 @@ export function fakeBackend(files: Record<string, string>, launch: string[] = []
       state.printed++;
       return state.printHandled;
     },
-    readDocument: async (path) => {
+    openTab: async () => {
+      state.tabs[++lastTab] = "";
+      return lastTab;
+    },
+    closeTab: async (tab) => {
+      delete state.tabs[tab];
+    },
+    readDocument: async (path, tab) => {
       state.reads++;
+      if (!(tab in state.tabs)) throw { kind: "not_permitted", message: `${path}: closed tab` };
+      state.tabs[tab] = path;
       const waits = state.nextReadWaits;
       if (waits) {
         state.nextReadWaits = undefined;
