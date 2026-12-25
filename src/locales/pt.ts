@@ -35,6 +35,8 @@ export const pt: Locale = {
     deleted: "Este ficheiro foi eliminado. A mostrar a última versão.",
     remoteBlocked: "As imagens remotas deste documento não foram carregadas.",
     remoteLoad: "Carregar as imagens remotas deste documento",
+    folderBlocked: "Algumas imagens estão fora da pasta deste documento e não foram carregadas.",
+    folderPick: "Escolher a pasta que as contém",
     httpBlocked:
       "Algumas imagens deste documento foram bloqueadas: o carregamento por https falhou e http não é permitido.",
     imageBlockedTitle: (alt: string) =>

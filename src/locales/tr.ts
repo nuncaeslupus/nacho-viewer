@@ -34,6 +34,8 @@ export const tr: Locale = {
     deleted: "Bu dosya silindi. Son sürüm gösteriliyor.",
     remoteBlocked: "Bu belgedeki uzak görseller yüklenmedi.",
     remoteLoad: "Bu belgenin uzak görsellerini yükle",
+    folderBlocked: "Bazı görseller bu belgenin klasörü dışında olduğu için yüklenmedi.",
+    folderPick: "Görsellerin bulunduğu klasörü seç",
     httpBlocked:
       "Bu belgedeki bazı görseller engellendi: https ile yükleme başarısız oldu ve http'ye izin verilmiyor.",
     imageBlockedTitle: (alt: string) =>

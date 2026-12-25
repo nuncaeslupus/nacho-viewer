@@ -82,6 +82,8 @@ fn main() {
             commands::take_open_files,
             commands::open_dialog,
             commands::save_dialog,
+            commands::images_blocked,
+            commands::image_folder_dialog,
             commands::export_pdf,
             commands::preview_pdf,
             commands::print_document,

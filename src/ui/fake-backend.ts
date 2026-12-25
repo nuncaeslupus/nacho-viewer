@@ -13,6 +13,10 @@ export function fakeBackend(files: Record<string, string>, launch: string[] = []
   let clock = 1000;
   let lastTab = 0;
   const state = {
+    /** Folders the page may not read images from. */
+    blockedFolders: [] as string[],
+    /** What the image folder dialog grants; `null` is a cancel. */
+    imageFolder: null as string | null,
     config: {
       version: 1,
       theme: "system",
@@ -130,6 +134,13 @@ export function fakeBackend(files: Record<string, string>, launch: string[] = []
       return files[path];
     },
     imageUrl: (path) => `${FAKE_IMAGE_ORIGIN}/${encodeURIComponent(path)}`,
+    imagesBlocked: async (paths) =>
+      paths.some((p) => state.blockedFolders.some((folder) => p.startsWith(folder))),
+    imageFolderDialog: async () => {
+      const granted = state.imageFolder;
+      state.blockedFolders = state.blockedFolders.filter((folder) => folder !== granted);
+      return granted !== null;
+    },
     getConfig: async () => {
       failing("getConfig");
       return structuredClone(state.config);

@@ -34,12 +34,13 @@ export function classify(docPath: string, src: string): Target | null {
 // inert. So a remote URL never reaches a live element and no request is even attempted (a CSP
 // block alone still starts one and cancels it). `blockRemoteImages` then narrows the CSP as a
 // second lock for anything this misses. Both are checked in e2e/images.spec.ts.
-/** Local paths go to the `image:` protocol (SVGs are marked for inlining); remote ones are kept
- * or dropped. Only `data:` is left as written. */
+/** Local paths go to the `image:` protocol (SVGs are marked for inlining) and to `onLocal`; remote
+ * ones are kept or dropped. Only `data:` is left as written. */
 export function imagePolicy(
   docPath: string,
   remoteImages: boolean,
   toImageUrl: (path: string) => string,
+  onLocal: (path: string) => void = () => {},
 ): ImagePolicy {
   const web = (url: string) => {
     const target = classify(docPath, url);
@@ -69,7 +70,10 @@ export function imagePolicy(
         el.setAttribute("src", target.remote.replace(WEB, "https:"));
         if (/^http:/i.test(target.remote)) el.setAttribute(UPGRADED, "");
       }
-    } else if (SVG.test(target.local)) el.setAttribute("data-svg-path", target.local);
+      return;
+    }
+    onLocal(target.local);
+    if (SVG.test(target.local)) el.setAttribute("data-svg-path", target.local);
     else el.setAttribute("src", toImageUrl(target.local));
   };
 }

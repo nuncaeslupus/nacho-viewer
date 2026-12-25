@@ -71,6 +71,11 @@ export interface Backend {
   readSvg(path: string): Promise<string>;
   /** The `image:` protocol URL of a local image, for `<img src>`. */
   imageUrl(path: string): string;
+  /** Whether any of these local images lies outside the folders the page may read. */
+  imagesBlocked(paths: string[]): Promise<boolean>;
+  /** Asks the user for a folder to load `document`'s images from, open to the page until `tab`
+   * closes; `false` on a cancel. */
+  imageFolderDialog(document: string, tab: number): Promise<boolean>;
   getConfig(): Promise<Config>;
   setConfig(config: Config): Promise<void>;
   /** `$XDG_CONFIG_HOME/nacho-viewer/user.css`, or `null` when there is none. */
@@ -114,6 +119,8 @@ export const tauriBackend: Backend = {
   readDocument: (path, tab, load) => invoke<Doc>("read_document", { path, tab, load }),
   readSvg: (path) => invoke<{ svg: string }>("read_svg", { path }).then((r) => r.svg),
   imageUrl: (path) => convertFileSrc(path, "image"),
+  imagesBlocked: (paths) => invoke<boolean>("images_blocked", { paths }),
+  imageFolderDialog: (document, tab) => invoke<boolean>("image_folder_dialog", { document, tab }),
   getConfig: () => invoke<Config>("get_config"),
   setConfig: (config) => invoke<void>("set_config", { config }),
   readUserCss: () => invoke<{ css: string | null }>("read_user_css").then((r) => r.css),
