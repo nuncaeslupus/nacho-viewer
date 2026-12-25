@@ -13,6 +13,11 @@ on:
         description: Publish the snap without starting it first (when that check itself is broken)
         type: boolean
         default: false
+      only:
+        description: Publish to this channel alone, e.g. when it is the one that failed
+        type: choice
+        options: [all, homebrew, apt, winget, snap]
+        default: all
 
 concurrency:
   group: channels-${{ inputs.tag }}
@@ -26,6 +31,7 @@ env:
 
 jobs:
   homebrew:
+    if: contains(fromJSON('["all", "homebrew"]'), inputs.only)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -47,6 +53,7 @@ jobs:
           git diff --cached --quiet || { git commit -m "nacho-viewer ${TAG#v}" && git push; }
 
   apt:
+    if: contains(fromJSON('["all", "apt"]'), inputs.only)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # pages.yml pushes to gh-pages too.
@@ -78,6 +85,7 @@ jobs:
   # Komac opens a PR to microsoft/winget-pkgs from WINGET_TOKEN's fork. It can only add a
   # version: the first one is made by hand with `komac new` (packaging/winget/README.md).
   winget:
+    if: contains(fromJSON('["all", "winget"]'), inputs.only)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -89,12 +97,13 @@ jobs:
           gh release download v2.17.1 --repo russellbanks/Komac --pattern 'komac_2.17.1-1_amd64.deb'
           sudo apt-get install -y ./komac_2.17.1-1_amd64.deb
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-          urls=$(gh release view "$TAG" --json assets -q '.assets[].name | select(test("(\\.msi|-setup\\.exe)$"))' | sed "s|^|$base/|")
+          urls=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name | select(test("(\\.msi|-setup\\.exe)$"))' | sed "s|^|$base/|")
           GITHUB_TOKEN="$WINGET_TOKEN" komac update nuncaeslupus.NachoViewer --version "${TAG#v}" --urls $urls --submit
         env:
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
 
   snap:
+    if: contains(fromJSON('["all", "snap"]'), inputs.only)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
