@@ -14,12 +14,12 @@
 <!-- /claude-arsenal:attribution -->
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/hero.png" width="100%" alt="Nacho Viewer: the tortilla-chip logo and wordmark, the tagline Markdown, beautifully printed, the app open on a typeset document in light and dark, and the formats it opens: Markdown now, images and PDF next">
+  <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/hero.png" width="100%" alt="Nacho Viewer: the tortilla-chip logo and wordmark, the tagline Markdown, beautifully printed, the app open on a typeset document in light and dark, and what it renders: Markdown, math and diagrams, code">
 </p>
 
 **Markdown, beautifully printed.** A free, open-source Markdown viewer and reader for Linux, Windows and macOS
-that makes `.md` files read like a well-typeset document instead of plain text. Images and PDF
-pages come next; it stays a viewer, not an editor.
+that makes `.md` files read like a well-typeset document instead of plain text. It stays a viewer,
+not an editor.
 
 <p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/demo/demo.gif" alt="Promo video: raw Markdown is hard to read; the same file opens in Nacho Viewer as a clean page, at full width, in light and dark, with an outline and printing" width="820"></p>
 
@@ -62,7 +62,7 @@ AppImage, .msi/.exe and .dmg update themselves; the other channels update throug
 ### Windows
 
 - **Releases**: the `.msi` or `.exe` installer
-- **winget** (coming soon): `winget install nuncaeslupus.NachoViewer`
+- **winget**: `winget install nuncaeslupus.NachoViewer`
 
 The app is not code-signed yet, so SmartScreen may warn on first run: click **More info → Run anyway**.
 

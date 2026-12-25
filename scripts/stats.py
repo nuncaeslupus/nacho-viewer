@@ -426,7 +426,9 @@ def render(today, counts, totals, snap, snap_total, rows, fields, visits=None):
          "are included. Not counted: the one automated fetch every file gets after "
          "publishing, and the release pipeline's own downloads (1 .dmg, 2 .deb). In-app updates download "
          "a file too, so they count here. Update checks are installed copies asking the latest release "
-         "for latest.json.",
+         "for latest.json. The v0.1.0 Windows installers jumped by about 60 downloads on "
+         "24-25 Dec 2026, when winget published them; many of those are likely Microsoft's own "
+         "checks rather than people.",
          github),
         ("snap", "Snap Store",
          "Devices with the Snap installed, as reported by the Snap Store. Separate from GitHub downloads.",
