@@ -132,15 +132,13 @@ export class Menus {
       more.setAttribute("aria-label", strings.moreUpdate);
     }
     const list = this.bar.querySelector(".menu");
-    // biome-ignore lint/security/noSecrets: CSS attribute selector, not a credential
-    const offered = list?.querySelector('[data-action="update"]');
+    const offered = list?.querySelector(".menu-update");
     if (offered) offered.textContent = strings.restartToUpdate(version);
     if (!list || offered) return;
     const rule = h("div", "menu-rule");
     rule.setAttribute("role", "separator");
-    const item = h("button", "menu-item", strings.restartToUpdate(version));
+    const item = h("button", "menu-item menu-update", strings.restartToUpdate(version));
     item.setAttribute("role", "menuitem");
-    item.dataset.action = "update";
     item.addEventListener("click", () => {
       this.close();
       this.host.backend.installUpdate().catch(() => this.host.show(strings.notices.updateFailed));
