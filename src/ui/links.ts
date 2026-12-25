@@ -122,10 +122,13 @@ export interface PdfMark {
   to?: number;
 }
 
+/** The mark's index is written in two colour bytes. */
+const MAX_MARKS = 0x10000;
+
 /**
  * WebKitGTK prints no links, so the backend finds these marks in the PDF and links them there:
  * each link and target gets a background too faint to see, with its index as the colour.
- * `clear` takes the backgrounds off again.
+ * Past `MAX_MARKS` the rest stay unlinked. `clear` takes the backgrounds off again.
  */
 export function markForPdf(sheet: Element): { marks: PdfMark[]; clear(): void } {
   const marks: PdfMark[] = [];
@@ -133,6 +136,7 @@ export function markForPdf(sheet: Element): { marks: PdfMark[]; clear(): void } 
   const markOf = (el: HTMLElement) => {
     const known = index.get(el);
     if (known !== undefined) return known;
+    if (marks.length >= MAX_MARKS) return undefined;
     const i = marks.push({}) - 1;
     index.set(el, i);
     el.style.backgroundColor = `rgb(1 ${i >> 8} ${i & 255} / 0.004)`;
@@ -141,9 +145,12 @@ export function markForPdf(sheet: Element): { marks: PdfMark[]; clear(): void } 
   for (const link of sheet.querySelectorAll<HTMLElement>("a[href]")) {
     const href = link.getAttribute("href") ?? "";
     const kind = linkKind(link);
-    if (kind === "external") marks[markOf(link)].uri = href;
     const target = kind === "fragment" && findTarget(sheet, href.slice(1));
-    if (target instanceof HTMLElement) marks[markOf(link)].to = markOf(target);
+    if (kind !== "external" && !(target instanceof HTMLElement)) continue;
+    const from = markOf(link);
+    if (from === undefined) break;
+    if (target instanceof HTMLElement) marks[from].to = markOf(target);
+    else marks[from].uri = href;
   }
   return {
     marks,

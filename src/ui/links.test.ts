@@ -327,6 +327,15 @@ describe("markForPdf", () => {
     expect(el.querySelector("h2")?.style.backgroundColor).toBe("rgba(1, 0, 2, 0.004)");
   });
 
+  it("test_marks_stop_where_the_colour_runs_out", () => {
+    const el = sheet('<a href="https://a.example" data-external>x</a>'.repeat(0x10001));
+    const { marks } = markForPdf(el);
+    expect(marks).toHaveLength(0x10000);
+    const links = el.querySelectorAll("a");
+    expect(links[0xffff].style.backgroundColor).toBe("rgba(1, 255, 255, 0.004)");
+    expect(links[0x10000].style.backgroundColor).toBe("");
+  });
+
   it("test_marks_share_one_for_a_link_that_is_also_a_target", () => {
     const { marks } = markForPdf(sheet(`<a id="a" href="#b">1</a><a id="b" href="#a">2</a>`));
     expect(marks).toEqual([{ to: 1 }, { to: 0 }]);

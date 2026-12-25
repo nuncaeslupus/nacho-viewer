@@ -24,6 +24,22 @@ pub fn reveal<R: Runtime>(app: &AppHandle<R>, path: &Path) -> Result<(), String>
     shown
 }
 
+/// How long the portal may take to answer before the caller falls back.
+#[cfg(target_os = "linux")]
+const PORTAL_LIMIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// What `wait` returns, or `None` once `limit` has passed.
+// ponytail: past the limit the thread stays blocked until the bus closes; one per silent portal.
+#[cfg(target_os = "linux")]
+fn within<T: Send + 'static>(
+    limit: std::time::Duration,
+    wait: impl FnOnce() -> T + Send + 'static,
+) -> Option<T> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || tx.send(wait()));
+    rx.recv_timeout(limit).ok()
+}
+
 /// xdg-desktop-portal's OpenURI.OpenDirectory: opens the folder holding the file the descriptor
 /// names, with that file selected where the file manager supports it. The call only queues a
 /// request, so this waits for its Response (a portal drops a request whose sender disconnects),
@@ -60,11 +76,27 @@ fn portal_open_directory(path: &Path) -> Result<(), String> {
             &("", Fd::from(&file), options),
         )
         .map_err(err)?;
-    let message = responses.next().ok_or("no portal response")?.map_err(err)?;
+    let message = within(PORTAL_LIMIT, move || responses.next())
+        .flatten()
+        .ok_or("no portal response")?
+        .map_err(err)?;
     let (code, _): (u32, HashMap<String, OwnedValue>) =
         message.body().deserialize().map_err(err)?;
     match code {
         0 => Ok(()),
         code => Err(format!("portal response {code}")),
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn test_portal_wait_is_limited() {
+        assert_eq!(within(Duration::from_secs(5), || 1), Some(1));
+        let (_silent, rx) = std::sync::mpsc::channel::<()>();
+        assert_eq!(within(Duration::from_millis(10), move || rx.recv()), None);
     }
 }
