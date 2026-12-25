@@ -29,12 +29,23 @@ const EXTERNAL = /^(?:https?|mailto):/i;
 // `//host` (or `\\host`) passes URI as relative but leaves the document: dropped.
 const PROTOCOL_RELATIVE = /^\s*[\\/]{2}/;
 
+// The classes the renderer writes and the enhancers and themes read. Any other class in a document
+// is dropped: the app's own stylesheet shares the page.
+const CLASSES =
+  /^(?:language-.+|markdown-alert|markdown-alert-.+|math(?:-inline|-display)?|wikilink|front-matter|footnote(?:-.+|s|s-list|s-sep))$/;
+
 const purify = DOMPurify(window);
 let images: ImagePolicy | undefined;
 
 // Links: external ones are flagged for the shell to hand to the OS and never open in the
 // webview; in-document and relative links stay for in-app navigation.
 purify.addHook("afterSanitizeAttributes", (node) => {
+  const classes = node.getAttribute("class");
+  if (classes !== null) {
+    const kept = classes.split(/\s+/).filter((name) => CLASSES.test(name));
+    if (kept.length > 0) node.setAttribute("class", kept.join(" "));
+    else node.removeAttribute("class");
+  }
   if (node instanceof HTMLAnchorElement) {
     const href = node.getAttribute("href");
     if (href && PROTOCOL_RELATIVE.test(href)) node.removeAttribute("href");

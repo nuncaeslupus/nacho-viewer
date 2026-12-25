@@ -9,6 +9,7 @@ mod export;
 mod external;
 mod help;
 mod image;
+mod navigation;
 #[cfg(target_os = "linux")]
 mod pdf_links;
 mod reveal;
@@ -34,6 +35,7 @@ fn main() {
         ))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(navigation::guard())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             if let Ok(cache) = app.path().app_cache_dir() {

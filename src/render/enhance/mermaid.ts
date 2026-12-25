@@ -1,4 +1,6 @@
 import { strings } from "../../strings";
+import { mustNotDraw, sanitizeDiagram } from "./diagram";
+import type { ImagePolicy } from "./images";
 import { scroller } from "./scroll";
 
 const FENCES = "pre > code.language-mermaid";
@@ -23,8 +25,11 @@ let forPaper = false;
 // One draw at a time: `initialize` sets the theme for every `render` after it.
 let queue: Promise<void> = Promise.resolve();
 
-/** Fences waiting for their diagram, by `pre`, with what to call once it is drawn. */
-const pending = new Map<HTMLElement, () => void>();
+/** Fences waiting for their diagram, by `pre`: what to call once it is drawn, and the image
+ * policy of their document. */
+const pending = new Map<HTMLElement, { done: () => void; images?: ImagePolicy }>();
+/** The image policy of each drawn figure's document, for its redraws. */
+const policies = new WeakMap<HTMLElement, ImagePolicy>();
 /** Pending fences near the view, in the order they came near. */
 const near = new Set<HTMLElement>();
 let draining: Promise<void> | null = null;
@@ -79,7 +84,7 @@ async function draw(m: Mermaid, source: string, stage: HTMLElement, spot: HTMLEl
 /** Puts a drawing in `figure` with GitHub's controls: zoom in, zoom out, reset, and dragging
  * to pan a zoomed drawing, whose edges stay outside the frame. A redraw starts the view over. */
 function show(figure: HTMLElement, svg: string): void {
-  figure.innerHTML = svg;
+  figure.replaceChildren(sanitizeDiagram(svg, policies.get(figure)));
   const drawing = figure.querySelector("svg");
   if (!drawing) return;
   let scale = 1;
@@ -199,7 +204,7 @@ function drain(): Promise<void> {
 }
 
 async function drawFence(m: Mermaid, pre: HTMLElement, stage: HTMLElement): Promise<void> {
-  const done = pending.get(pre);
+  const { done, images } = pending.get(pre) ?? {};
   pending.delete(pre);
   for (const observer of observers.values()) observer.unobserve(pre);
   pre.classList.remove(PENDING);
@@ -207,10 +212,12 @@ async function drawFence(m: Mermaid, pre: HTMLElement, stage: HTMLElement): Prom
     if (!pre.isConnected) return;
     const source = pre.querySelector("code")?.textContent ?? "";
     try {
+      if (mustNotDraw(source, images)) throw new Error(strings.fileNotices.remoteBlocked);
       const svg = await draw(m, source, stage, pre);
       const figure = document.createElement("div");
       figure.className = "mermaid";
       figure.dataset.source = source;
+      if (images) policies.set(figure, images);
       show(figure, svg);
       pre.replaceWith(figure);
     } catch (error) {
@@ -302,10 +309,10 @@ export async function diagramsForPaper(): Promise<() => void> {
 
 /** Turn each `mermaid` fence into its diagram, in the page's light or dark theme, once it
  * comes within a view's height of the view. Mermaid (~2 MB) is imported only when the first
- * diagram does. Its SVG is inserted after sanitising: trusted code drew it, with
- * `securityLevel: 'strict'` so labels cannot carry HTML or script. A diagram that fails to
+ * diagram does. Its SVG is sanitised before it is inserted (`sanitizeDiagram`), on top of
+ * `securityLevel: 'strict'`; `images` is the document's image policy. A diagram that fails to
  * parse stays as its source. Settles once the diagrams near the view now are drawn. */
-export async function renderMermaid(root: ParentNode): Promise<void> {
+export async function renderMermaid(root: ParentNode, images?: ImagePolicy): Promise<void> {
   prune();
   const pres = [...root.querySelectorAll<HTMLElement>(FENCES)]
     .map((code) => code.parentElement as HTMLElement)
@@ -314,7 +321,7 @@ export async function renderMermaid(root: ParentNode): Promise<void> {
   const drawn = pres.map(
     (pre) =>
       new Promise<void>((resolve) => {
-        pending.set(pre, resolve);
+        pending.set(pre, { done: resolve, images });
         pre.classList.add(PENDING);
       }),
   );
@@ -347,7 +354,7 @@ export async function renderMermaid(root: ParentNode): Promise<void> {
 
 /** Forgets fences of documents no longer shown. */
 function prune(): void {
-  for (const [pre, done] of pending) {
+  for (const [pre, { done }] of pending) {
     if (pre.isConnected) continue;
     for (const observer of observers.values()) observer.unobserve(pre);
     pending.delete(pre);

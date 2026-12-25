@@ -20,10 +20,25 @@ describe("sanitizeSvg", () => {
       `<svg xmlns="http://www.w3.org/2000/svg" class="file-menu" style="position:fixed; inset:0;z-index:99999;fill:red">` +
         `<rect style="TOP: 0 ; fill:blue"/><foreignObject><div>x</div></foreignObject></svg>`,
     );
-    expect(svg?.getAttribute("style")).toBe("fill:red");
+    expect(svg?.getAttribute("style")).toBe("fill: red");
     expect(svg?.getAttribute("class")).toBeNull();
-    expect(svg?.querySelector("rect")?.getAttribute("style")?.trim()).toBe("fill:blue");
+    expect(svg?.querySelector("rect")?.getAttribute("style")).toBe("fill: blue");
     expect(svg?.querySelector("foreignObject")).toBeNull();
+  });
+
+  it("test_svg_style_is_filtered_as_parsed", () => {
+    const style = (css: string) => {
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("style", css);
+      return sanitizeSvg(`<svg>${rect.outerHTML}</svg>`)
+        ?.querySelector("rect")
+        ?.getAttribute("style");
+    };
+    expect(style("fill:red;opacity:.5 !important")).toBe("fill: red; opacity: 0.5");
+    // A `;` or `:` inside a string or a function does not end a declaration.
+    expect(style(`font-family:"a;b:c";fill:red`)).toBe(`font-family: "a;b:c"; fill: red`);
+    expect(style("position:absolute;margin:-9px;fill:red;float:left")).toBe("fill: red");
+    expect(style("--c:red;fill:var(--c)")).toBe("--c: red; fill: var(--c)");
   });
 
   it("test_svg_inline_style_tags_stripped", () => {

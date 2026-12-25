@@ -54,9 +54,21 @@
   opacity: 1;
 }
 
+/* An inlined SVG file paints inside its own box only, whatever its attributes say. */
+svg[data-inlined] {
+  /* biome-ignore-start lint/complexity/noImportantStyles: the file's own inline styles lose to these */
+  position: static !important;
+  overflow: hidden !important;
+  transform: none !important;
+  clip-path: inset(0) !important;
+  /* biome-ignore-end lint/complexity/noImportantStyles: as above */
+  contain: paint;
+}
+
 .mermaid {
   position: relative;
   overflow: hidden;
+  contain: paint;
   text-align: center;
 }
 

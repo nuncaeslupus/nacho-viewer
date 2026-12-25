@@ -105,7 +105,7 @@ export async function renderDocument(
   const done = Promise.resolve();
   if (source.length < LARGE) {
     root.replaceChildren(sanitizeFragment(render(source), images));
-    return { ...enhance(root), settled: done };
+    return { ...enhance(root, images), settled: done };
   }
 
   const anchors = new Anchors();
@@ -129,7 +129,7 @@ export async function renderDocument(
   if (!live()) return stopped;
   root.replaceChildren(...boxes);
   anchors.link(root);
-  const ready = renderMermaid(root);
+  const ready = renderMermaid(root, images);
   // After the diagrams near the view: drawn into laid-out boxes, each would lay out the
   // document again.
   const after = () => settle(root, boxes, live);

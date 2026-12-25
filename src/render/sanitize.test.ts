@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import tauriConf from "../../src-tauri/tauri.conf.json?raw";
 import { render } from "./pipeline";
@@ -105,6 +106,33 @@ test("test_sanitize_task_checkbox_kept_disabled", () => {
   expect([box?.type, box?.checked, box?.disabled]).toEqual(["checkbox", true, true]);
 });
 
+test("test_document_classes_cannot_match_app_rules", () => {
+  const appCss = readFileSync("src/app.css", "utf8");
+  const appClasses = [...appCss.matchAll(/\.([a-z][\w-]*)/gi)].map((m) => m[1]);
+  expect(appClasses.length).toBeGreaterThan(50);
+  const mixed = insert(
+    `<div class="${appClasses.join(" ")} math">x</div>\n\n<p class="note">y</p>`,
+  );
+  expect(mixed.querySelector("div")?.className).toBe("math");
+  expect(mixed.querySelector("p")?.hasAttribute("class")).toBe(false);
+
+  const el = insert(
+    "---\ntitle: T\n---\n\n> [!NOTE]\n> Hi\n\n[[Page]] $x$ a[^1]\n\n$$\ny\n$$\n\n```c++\nz\n```\n\n[^1]: Foot.\n",
+  );
+  for (const kept of [
+    "table.front-matter",
+    ".markdown-alert.markdown-alert-note > .markdown-alert-title",
+    "a.wikilink",
+    ".math.math-inline",
+    ".math.math-display",
+    "pre > code.language-c\\+\\+",
+    ".footnote-ref",
+    "section.footnotes > .footnotes-list > .footnote-item .footnote-backref",
+  ]) {
+    expect(el.querySelector(kept), kept).not.toBeNull();
+  }
+});
+
 test("test_csp_blocks_document_script", () => {
   const csp: string = JSON.parse(tauriConf).app.security.csp;
   const directives = new Map(
@@ -117,4 +145,6 @@ test("test_csp_blocks_document_script", () => {
   expect(directives.get("script-src")).toEqual(["'self'"]);
   expect(directives.get("object-src")).toEqual(["'none'"]);
   expect(directives.get("frame-src")).toEqual(["'none'"]);
+  expect(directives.get("base-uri")).toEqual(["'none'"]);
+  expect(directives.get("form-action")).toEqual(["'none'"]);
 });
