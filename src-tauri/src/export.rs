@@ -4,6 +4,8 @@
 use crate::error::{ErrorKind, IpcError};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::Receiver;
+use std::time::Duration;
 use tauri::{Runtime, WebviewWindow};
 
 /// What a link printed to PDF does: opens `uri`, or goes to mark number `to`. A mark with neither
@@ -53,6 +55,21 @@ pub fn target(picked: Option<PathBuf>, path: &str) -> Result<PathBuf, IpcError> 
 /// The margin on every side of a printed page, matching print.css's `@page`.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 const PAGE_MARGIN_MM: f64 = 20.0;
+
+/// How long a PDF may take. Past it the export fails, so a print that never reports back does not
+/// keep Open, Print and Export locked.
+const PDF_LIMIT: Duration = Duration::from_secs(180);
+
+/// Waits for a print operation's outcome, at most `limit`.
+fn wait(rx: &Receiver<Result<(), String>>, limit: Option<Duration>) -> Result<(), IpcError> {
+    let outcome = match limit {
+        Some(limit) => rx.recv_timeout(limit).map_err(|e| e.to_string()),
+        None => rx.recv().map_err(|e| e.to_string()),
+    };
+    outcome
+        .and_then(|done| done)
+        .map_err(|e| IpcError::new(ErrorKind::Io, e))
+}
 
 /// Where a print goes: a PDF file, or the system print dialog.
 #[cfg(target_os = "linux")]
@@ -115,6 +132,8 @@ fn print<R: Runtime>(window: &WebviewWindow<R>, output: Output) -> Result<(), Ip
     use webkit2gtk::PrintOperationExt;
 
     let failed = |message: String| IpcError::new(ErrorKind::Io, message);
+    // The dialog stays open as long as the user likes.
+    let limit = matches!(output, Output::Pdf(_)).then_some(PDF_LIMIT);
     let uri = match output {
         Output::Pdf(path) => Some(
             url::Url::from_file_path(path)
@@ -178,9 +197,7 @@ fn print<R: Runtime>(window: &WebviewWindow<R>, output: Output) -> Result<(), Ip
         })
         .map_err(|e| failed(e.to_string()))?;
     // `failed` comes before `finished`, so the first message is the outcome.
-    rx.recv()
-        .map_err(|e| failed(e.to_string()))?
-        .map_err(failed)
+    wait(&rx, limit)
 }
 
 /// WKWebView's print operation as a save job to the chosen file (D-29): A4 portrait and paginated,
@@ -234,9 +251,7 @@ fn print_macos<R: Runtime>(window: &WebviewWindow<R>, path: &Path) -> Result<(),
             );
         })
         .map_err(|e| failed(e.to_string()))?;
-    rx.recv()
-        .map_err(|e| failed(e.to_string()))?
-        .map_err(failed)
+    wait(&rx, Some(PDF_LIMIT))
 }
 
 /// WebView2's `PrintToPdf` (D-29): A4 portrait with backgrounds, the page margins from
@@ -287,9 +302,7 @@ fn print_windows<R: Runtime>(window: &WebviewWindow<R>, path: &Path) -> Result<(
             }
         })
         .map_err(|e| failed(e.to_string()))?;
-    rx.recv()
-        .map_err(|e| failed(e.to_string()))?
-        .map_err(failed)
+    wait(&rx, Some(PDF_LIMIT))
 }
 
 #[cfg(target_os = "macos")]
@@ -333,6 +346,17 @@ mod macos {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_export_wait_times_out() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let limit = Some(Duration::from_millis(10));
+        assert_eq!(wait(&rx, limit).unwrap_err().kind, ErrorKind::Io);
+        tx.send(Err("no paper".into())).unwrap();
+        assert_eq!(wait(&rx, limit).unwrap_err().message, "no paper");
+        tx.send(Ok(())).unwrap();
+        assert!(wait(&rx, None).is_ok());
+    }
 
     #[test]
     fn test_export_confirms_overwrite_only_of_a_file_the_dialog_did_not_check() {

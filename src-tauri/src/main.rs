@@ -62,9 +62,10 @@ fn main() {
             let path = request.uri().path().to_owned();
             // Reads off the webview's thread.
             tauri::async_runtime::spawn_blocking(move || {
-                if let Some(state) = app.try_state::<AppState>() {
-                    responder.respond(state.image(&path));
-                }
+                responder.respond(match app.try_state::<AppState>() {
+                    Some(state) => state.image(&path),
+                    None => image::unavailable(),
+                });
             });
         })
         .invoke_handler(tauri::generate_handler![
