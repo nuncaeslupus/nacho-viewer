@@ -3,6 +3,16 @@
 Notable changes per release. The full list is on
 [GitHub Releases](https://github.com/nuncaeslupus/nacho-viewer/releases).
 
+## 0.1.12 — 2026-12-25
+
+- The window keeps refreshing (zoom, theme, outline) after an update is offered.
+- Images outside the document's folder: the app offers to open their folder.
+- Recent files stay in the list while their folder is away, such as on an unplugged drive.
+- One unreadable setting no longer resets the settings file, and a stuck PDF export stops with an error instead of waiting forever.
+- Security: stricter clean-up of documents, SVG images and diagrams; the window can't navigate away from the app; the app can read only the folders of open tabs.
+- Custom CSS that targets a document's own HTML classes no longer matches.
+- Internal: Tauri 2.13.
+
 ## 0.1.11 — 2026-12-21
 
 - Ctrl+T, Ctrl+N and the + button open the start page with the recent files in a new tab, instead of the Open dialog.
