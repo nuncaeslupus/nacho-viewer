@@ -62,7 +62,7 @@ AppImage, .msi/.exe and .dmg update themselves; the other channels update throug
 ### Windows
 
 - **Releases**: the `.msi` or `.exe` installer
-- **winget** (coming soon): `winget install nuncaeslupus.NachoViewer`
+- **winget**: `winget install nuncaeslupus.NachoViewer`
 
 The app is not code-signed yet, so SmartScreen may warn on first run: click **More info → Run anyway**.
 
