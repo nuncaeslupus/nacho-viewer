@@ -152,22 +152,22 @@
   <rect x="830" y="120" width="386" height="64" rx="4" fill="#2c1f12" stroke="#e8742a" stroke-width="1.5"/>
   <rect x="830" y="120" width="5" height="64" fill="#e8742a"/>
   <text x="852" y="149" font-family="'Inter Variable', Inter, sans-serif" font-size="21" font-weight="650" fill="#f3e9d2">Markdown</text>
-  <text x="852" y="171" font-family="'Inter Variable', Inter, sans-serif" font-size="13" fill="#a89a82">GFM · math · Mermaid · code · footnotes</text>
-  <text x="1198" y="149" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace" font-size="12" letter-spacing="2" text-anchor="end" fill="#e8742a">NOW</text>
+  <text x="852" y="171" font-family="'Inter Variable', Inter, sans-serif" font-size="13" fill="#a89a82">GFM · tables · task lists · footnotes</text>
+  <text x="1198" y="149" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace" font-size="12" letter-spacing="2" text-anchor="end" fill="#e8742a"></text>
 </g>
 <g>
   <rect x="830" y="200" width="386" height="64" rx="4" fill="#211c15" stroke="#5a4d3a" stroke-width="1"/>
   <rect x="830" y="200" width="5" height="64" fill="#5a4d3a"/>
-  <text x="852" y="229" font-family="'Inter Variable', Inter, sans-serif" font-size="21" font-weight="650" fill="#f3e9d2">Images</text>
-  <text x="852" y="251" font-family="'Inter Variable', Inter, sans-serif" font-size="13" fill="#a89a82">zoom · rotate · save</text>
-  <text x="1198" y="229" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace" font-size="12" letter-spacing="2" text-anchor="end" fill="#a89a82">NEXT</text>
+  <text x="852" y="229" font-family="'Inter Variable', Inter, sans-serif" font-size="21" font-weight="650" fill="#f3e9d2">Math & diagrams</text>
+  <text x="852" y="251" font-family="'Inter Variable', Inter, sans-serif" font-size="13" fill="#a89a82">KaTeX formulas · Mermaid charts</text>
+  <text x="1198" y="229" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace" font-size="12" letter-spacing="2" text-anchor="end" fill="#a89a82"></text>
 </g>
 <g>
   <rect x="830" y="280" width="386" height="64" rx="4" fill="#211c15" stroke="#5a4d3a" stroke-width="1"/>
   <rect x="830" y="280" width="5" height="64" fill="#5a4d3a"/>
-  <text x="852" y="309" font-family="'Inter Variable', Inter, sans-serif" font-size="21" font-weight="650" fill="#f3e9d2">PDF</text>
-  <text x="852" y="331" font-family="'Inter Variable', Inter, sans-serif" font-size="13" fill="#a89a82">view · reorder · rotate pages</text>
-  <text x="1198" y="309" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace" font-size="12" letter-spacing="2" text-anchor="end" fill="#a89a82">NEXT</text>
+  <text x="852" y="309" font-family="'Inter Variable', Inter, sans-serif" font-size="21" font-weight="650" fill="#f3e9d2">Code</text>
+  <text x="852" y="331" font-family="'Inter Variable', Inter, sans-serif" font-size="13" fill="#a89a82">syntax-highlighted blocks</text>
+  <text x="1198" y="309" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace" font-size="12" letter-spacing="2" text-anchor="end" fill="#a89a82"></text>
 </g>
 <text x="830" y="390" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace" font-size="12" letter-spacing="3" fill="#e8742a">READS LIKE A DOCUMENT</text>
 <text x="830" y="420" font-family="'Inter Variable', Inter, sans-serif" font-size="15" fill="#f3e9d2">Tabs · outline · find · live reload</text>

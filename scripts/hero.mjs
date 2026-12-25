@@ -112,9 +112,9 @@ ${logo}
 ${window(74, 322, 340, shots.light, "light")}
 ${window(350, 370, 340, shots.dark, "dark")}
 <text x="830" y="104" font-family="${mono}" font-size="12" letter-spacing="3" fill="${c.orange}">ONE FREE VIEWER</text>
-${card(120, "Markdown", "GFM · math · Mermaid · code · footnotes", "NOW", true)}
-${card(200, "Images", "zoom · rotate · save", "NEXT", false)}
-${card(280, "PDF", "view · reorder · rotate pages", "NEXT", false)}
+${card(120, "Markdown", "GFM · tables · task lists · footnotes", "", true)}
+${card(200, "Math & diagrams", "KaTeX formulas · Mermaid charts", "", false)}
+${card(280, "Code", "syntax-highlighted blocks", "", false)}
 <text x="830" y="390" font-family="${mono}" font-size="12" letter-spacing="3" fill="${c.orange}">READS LIKE A DOCUMENT</text>
 <text x="830" y="420" font-family="${sans}" font-size="15" fill="${c.cream}">Tabs · outline · find · live reload</text>
 <text x="830" y="446" font-family="${sans}" font-size="15" fill="${c.cream}">View source · zoom to fit · export</text>
