@@ -23,6 +23,9 @@ struct Tab {
     /// The folder of the document the tab shows: the frontend may read images, SVGs and linked
     /// Markdown from it.
     folder: Option<PathBuf>,
+    /// Folders the user picked for images that lie outside the document's own: images and SVGs
+    /// only (D-35).
+    image_folders: Vec<PathBuf>,
     /// The page's number for the newest load seen. Reads run concurrently, so an older one can
     /// arrive late; it must not take the tab back to the folder it left.
     load: u64,
@@ -82,7 +85,18 @@ impl Scope {
         Ok(path)
     }
 
-    /// The tab's grant ends with it.
+    /// Opens a folder the user picked to the tab's images and SVGs, until the tab closes. `false`
+    /// when it is not a folder or the tab is gone.
+    pub fn allow_images(&mut self, id: TabId, folder: &Path) -> bool {
+        let folder = resolve(folder).filter(|p| p.is_dir());
+        let (Some(folder), Some(tab)) = (folder, self.tabs.get_mut(&id)) else {
+            return false;
+        };
+        tab.image_folders.push(folder);
+        true
+    }
+
+    /// The tab's grants end with it.
     pub fn close_tab(&mut self, id: TabId) {
         self.tabs.remove(&id);
     }
@@ -112,18 +126,18 @@ impl Scope {
         }
     }
 
-    /// The canonical path of an image (by extension) under an open tab's folder, or
-    /// `not_permitted`.
+    /// The canonical path of an image (by extension) under an open tab's folder or one picked for
+    /// its images, or `not_permitted`.
     pub fn check_image(&self, path: &Path) -> Result<PathBuf, IpcError> {
         resolve(path)
-            .filter(|p| crate::image::media_type(p).is_some() && self.in_folders(p))
+            .filter(|p| crate::image::media_type(p).is_some() && self.has_images(p))
             .ok_or_else(|| IpcError::not_permitted(path))
     }
 
-    /// The canonical path of an SVG under an open tab's folder, or `not_permitted`.
+    /// The canonical path of an SVG, by the same rule as `check_image`, or `not_permitted`.
     pub fn check_svg(&self, path: &Path) -> Result<PathBuf, IpcError> {
         resolve(path)
-            .filter(|p| has_extension(p, &["svg"]) && self.in_folders(p))
+            .filter(|p| has_extension(p, &["svg"]) && self.has_images(p))
             .ok_or_else(|| IpcError::not_permitted(path))
     }
 
@@ -131,13 +145,25 @@ impl Scope {
         self.tabs
             .values()
             .filter_map(|t| t.folder.as_deref())
-            .any(|folder| {
-                if self.is_broad(folder) {
-                    path.parent() == Some(folder)
-                } else {
-                    path != folder && path.starts_with(folder)
-                }
-            })
+            .any(|folder| self.holds(folder, path))
+    }
+
+    fn has_images(&self, path: &Path) -> bool {
+        self.in_folders(path)
+            || self
+                .tabs
+                .values()
+                .flat_map(|t| &t.image_folders)
+                .any(|folder| self.holds(folder, path))
+    }
+
+    /// Whether a grant of `folder` covers `path`.
+    fn holds(&self, folder: &Path, path: &Path) -> bool {
+        if self.is_broad(folder) {
+            path.parent() == Some(folder)
+        } else {
+            path != folder && path.starts_with(folder)
+        }
     }
 
     /// Folders too broad to grant as a tree (a filesystem root, the home folder): only their
@@ -153,7 +179,7 @@ impl Scope {
 pub fn host_path(path: &Path) -> PathBuf {
     portal_doc_id(path)
         .and_then(portal_host_path)
-        .filter(|real| real.is_file())
+        .filter(|real| real.exists())
         .unwrap_or_else(|| path.to_path_buf())
 }
 
@@ -409,6 +435,42 @@ mod tests {
         assert!(!scope.in_folders(&notes.join("a.md")));
         assert!(scope.check_document(&linked).is_ok());
         assert!(scope.check_image(&notes.join("sub/pic.png")).is_ok());
+    }
+
+    #[test]
+    fn test_folder_picked_for_images_opens_only_images_until_the_tab_closes() {
+        let root = tempfile::tempdir().unwrap();
+        let root = dunce::canonicalize(root.path()).unwrap();
+        for dir in ["docs/guide", "docs/images/deep", "home/deep"] {
+            fs::create_dir_all(root.join(dir)).unwrap();
+        }
+        let page = root.join("docs/guide/page.md");
+        fs::write(&page, "![](../images/x.png)").unwrap();
+        let picture = root.join("docs/images/deep/x.png");
+
+        let mut scope = Scope {
+            broad: vec![root.join("home")],
+            ..Scope::default()
+        };
+        let tab = open(&mut scope, &page);
+        assert!(scope.check_image(&picture).is_err());
+        assert!(!scope.allow_images(tab, &page));
+        assert!(scope.allow_images(tab, &root.join("docs/images")));
+        // A reload keeps what the user picked.
+        scope.load_in_tab(tab, 2, &page).unwrap();
+        assert!(scope.check_image(&picture).is_ok());
+        assert!(scope.check_svg(&picture.with_extension("svg")).is_ok());
+        assert!(scope.check_document(&picture.with_extension("md")).is_err());
+        assert!(scope.check_image(&root.join("docs/other.png")).is_err());
+
+        // The home folder is still never granted as a tree.
+        assert!(scope.allow_images(tab, &root.join("home")));
+        assert!(scope.check_image(&root.join("home/a.png")).is_ok());
+        assert!(scope.check_image(&root.join("home/deep/a.png")).is_err());
+
+        scope.close_tab(tab);
+        assert!(scope.check_image(&picture).is_err());
+        assert!(!scope.allow_images(tab, &root.join("docs/images")));
     }
 
     #[test]

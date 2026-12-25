@@ -52,6 +52,9 @@ back again, which helps with wide tables.
 When the file changes on disk the page reloads by itself and keeps your place. If the file is
 deleted, the last version stays on screen with a note at the top.
 
+A page shows the images in its own folder and the folders below it. When some are elsewhere, a note at
+the top lets you choose the folder that holds them; the choice lasts until you close the tab.
+
 ### Print and export
 
 | To | Press | You get |

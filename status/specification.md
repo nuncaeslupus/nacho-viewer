@@ -239,6 +239,7 @@ as D-12 to D-15.
 | D-15 | Safe raw HTML is kept, as on GitHub; everything else is stripped | agreed | 2026-10-26 |
 | D-16 | Mermaid drawn lazily near the viewport (owner, T15) | agreed | 2026-10-27 |
 | D-17 | Folder scope is recursive: opening a file allows Markdown in its folder and subfolders, including via recent files (owner, T7 review) | agreed | 2026-10-27 |
+| D-35 | For images above the document's folder, the folder rule stays: a notice offers a folder picker, and the picked folder opens to images and SVGs only, until the tab closes (owner, December review) | agreed | 2026-12-25 |
 
 ---
 
@@ -281,6 +282,14 @@ tab's sheet, never a dialog (D-11).
 - **Request**: `{"path": "/home/u/notes/diagrams/flow.svg"}`
 - **Response**: `{"svg": "<svg …>…</svg>"}`. The frontend sanitises it (DOMPurify SVG profile) before inlining.
 - **Errors**: `not_found`, `not_permitted`, `too_large` (over 2 MB; the image then falls back to `<img>`), `io`.
+
+#### Command `images_blocked(paths: string[])`
+
+- **Request**: the local images a document names. **Response**: `true` when any of them exists in a folder the page may not read; the frontend then shows a notice with a button (D-35).
+
+#### Command `image_folder_dialog(document: string, tab: number)`
+
+- Shows the system's folder picker, starting above the document's folder. The picked folder opens to images and SVGs, never to Markdown, until the tab closes; a filesystem root or the home folder opens without its subfolders. **Response**: `false` on a cancel.
 
 #### Commands `watch(path: string)` / `unwatch(path: string)`
 

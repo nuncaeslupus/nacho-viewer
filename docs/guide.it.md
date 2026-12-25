@@ -52,6 +52,9 @@ poi la riporta com'era, utile con le tabelle larghe.
 Quando il file cambia sul disco, la pagina si ricarica da sola e mantiene la tua posizione. Se il file viene
 eliminato, l'ultima versione resta sullo schermo con una nota in alto.
 
+Una pagina mostra le immagini della sua cartella e delle sottocartelle. Quando alcune sono altrove, una nota in
+alto ti permette di scegliere la cartella che le contiene; la scelta vale finché non chiudi la scheda.
+
 ### Stampare ed esportare
 
 | Per | Premi | Ottieni |

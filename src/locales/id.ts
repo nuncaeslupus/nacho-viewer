@@ -34,6 +34,8 @@ export const id: Locale = {
     deleted: "Berkas ini telah dihapus. Menampilkan versi terakhir.",
     remoteBlocked: "Gambar jarak jauh di dokumen ini tidak dimuat.",
     remoteLoad: "Muat gambar jarak jauh untuk dokumen ini",
+    folderBlocked: "Beberapa gambar berada di luar folder dokumen ini dan tidak dimuat.",
+    folderPick: "Pilih folder yang berisi gambar tersebut",
     httpBlocked:
       "Beberapa gambar di dokumen ini diblokir: pemuatan melalui https gagal dan http tidak diizinkan.",
     imageBlockedTitle: (alt: string) =>

@@ -817,6 +817,39 @@ describe("remote images setting", () => {
   });
 });
 
+describe("images outside the document's folder", () => {
+  it("test_blocked_local_images_offer_to_pick_their_folder", async () => {
+    const page = "![](../images/x.png) ![](../images/y.svg)";
+    const { root, shell, state } = await open(
+      { "/n/docs/a.md": page, "/n/docs/b.md": "![](b.png)" },
+      [],
+    );
+    state.blockedFolders = ["/n/images"];
+    await shell.openPaths(["/n/docs/b.md"]);
+    await settle();
+    expect(root.querySelector(".folder-notice")).toBeNull();
+
+    await shell.openPaths(["/n/docs/a.md"]);
+    await settle();
+    const pick = () => root.querySelector<HTMLElement>(".sheet .folder-notice button");
+    expect(pick()?.textContent).toBe(strings.fileNotices.folderPick);
+
+    // A cancel changes nothing.
+    click(pick());
+    await settle();
+    expect(pick()).not.toBeNull();
+
+    // The document is drawn again once its folder is open.
+    state.imageFolder = "/n/images";
+    const reads = state.reads;
+    click(pick());
+    await settle();
+    await settle();
+    expect(state.reads).toBe(reads + 1);
+    expect(pick()).toBeNull();
+  });
+});
+
 describe("update item", () => {
   it("test_update_item_appears_only_when_available", async () => {
     const { root, state } = await open({ "/n/a.md": "# A" }, ["/n/a.md"]);

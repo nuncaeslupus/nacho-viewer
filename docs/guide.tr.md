@@ -43,6 +43,8 @@ Her belgenin kendi sekmesi vardır. **Yolu kopyala** için ve dosyayı dosya yö
 
 Dosya diskte değiştiğinde sayfa kendiliğinden yeniden yüklenir ve yerinizi korur. Dosya silinirse son sürüm ekranda kalır ve üstte bir not görünür.
 
+Sayfa, kendi klasöründeki ve alt klasörlerindeki görselleri gösterir. Başka yerde görseller varsa üstteki not, bulundukları klasörü seçmenizi sağlar; bu seçim sekme kapanana kadar geçerlidir.
+
 ### Yazdırma ve dışa aktarma
 
 | Amaç | Tuş | Sonuç |

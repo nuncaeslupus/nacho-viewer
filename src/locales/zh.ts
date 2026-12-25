@@ -34,6 +34,8 @@ export const zh: Locale = {
     deleted: "此文件已被删除，正在显示最后的版本。",
     remoteBlocked: "此文档中的远程图片未加载。",
     remoteLoad: "加载此文档的远程图片",
+    folderBlocked: "部分图片位于此文档所在文件夹之外，未加载。",
+    folderPick: "选择包含这些图片的文件夹",
     httpBlocked: "此文档中的部分图片已被拦截:通过 https 加载失败,且不允许使用 http。",
     imageBlockedTitle: (alt: string) =>
       alt ? `${alt} (通过 https 加载失败)` : "图片已被拦截(通过 https 加载失败)",

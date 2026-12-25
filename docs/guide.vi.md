@@ -43,6 +43,8 @@ Phóng to, thu nhỏ bằng <kbd>Ctrl</kbd>+<kbd>+</kbd> và <kbd>Ctrl</kbd>+<kb
 
 Khi tệp thay đổi trên ổ đĩa, trang tự tải lại và giữ nguyên vị trí của bạn. Nếu tệp bị xóa, phiên bản cuối cùng vẫn ở trên màn hình kèm một ghi chú ở đầu trang.
 
+Trang hiển thị hình ảnh trong thư mục của nó và các thư mục con. Khi có hình ở nơi khác, ghi chú ở đầu trang cho phép bạn chọn thư mục chứa chúng; lựa chọn này có hiệu lực đến khi bạn đóng thẻ.
+
 ### In và xuất
 
 | Để | Nhấn | Kết quả |

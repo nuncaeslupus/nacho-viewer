@@ -215,6 +215,44 @@ pub async fn open_dialog<R: Runtime>(
     Ok(picked_files(&mut lock(&state.scope), picked))
 }
 
+/// Whether any of these local images lies outside what the page may read, so it can offer to
+/// open their folder. A missing image inside it is not blocked.
+#[tauri::command]
+pub fn images_blocked(paths: Vec<String>, state: State<'_, AppState>) -> bool {
+    let scope = lock(&state.scope);
+    paths.iter().any(|p| {
+        let refused = scope.check_image(Path::new(p));
+        // Another type of file, or a folder that is not there, is not a matter of access.
+        refused.is_err()
+            && image::media_type(Path::new(p)).is_some()
+            && scope::resolve(Path::new(p)).is_some()
+    })
+}
+
+/// The folder picker for a document's blocked images, starting above the document's own folder.
+/// Like Open, it runs here, so only a folder the user picked is granted, and only until `tab`
+/// closes. `false` on a cancel.
+#[tauri::command]
+pub async fn image_folder_dialog<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, AppState>,
+    document: String,
+    tab: TabId,
+) -> Result<bool, IpcError> {
+    let mut dialog = app.dialog().file();
+    if let Some(window) = app.get_webview_window("main") {
+        dialog = dialog.set_parent(&window);
+    }
+    let own = Path::new(&document).parent();
+    if let Some(dir) = start_folder(own, app.path().home_dir().ok()) {
+        dialog = dialog.set_directory(dir);
+    }
+    let picked = dialog
+        .blocking_pick_folder()
+        .and_then(|p| p.into_path().ok());
+    Ok(picked.is_some_and(|dir| lock(&state.scope).allow_images(tab, &scope::host_path(&dir))))
+}
+
 /// File › Export. Like Open, the dialog runs here, so the frontend can write only where the
 /// user chose. Cancelling gives `None`.
 #[tauri::command]

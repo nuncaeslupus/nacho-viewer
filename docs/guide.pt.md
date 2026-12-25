@@ -52,6 +52,9 @@ volta ao normal, o que ajuda com tabelas largas.
 Quando o ficheiro muda no disco, a página recarrega sozinha e mantém a sua posição. Se o ficheiro for
 eliminado, a última versão fica no ecrã com uma nota no topo.
 
+Uma página mostra as imagens da sua pasta e das subpastas. Quando algumas estão noutro sítio, uma nota no
+topo permite escolher a pasta que as contém; a escolha dura até fechar o separador.
+
 ### Imprimir e exportar
 
 | Para | Prima | Obtém |
