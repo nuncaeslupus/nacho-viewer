@@ -103,6 +103,14 @@ impl AppState {
         lock(&self.launch).route(paths)
     }
 
+    /// The settings in force: this run's own, or those on disk.
+    fn config(&self) -> Config {
+        if let Some(config) = lock(&self.session_config).clone() {
+            return config;
+        }
+        config::load(&self.config_path())
+    }
+
     fn config_path(&self) -> PathBuf {
         self.config_dir.join("config.json")
     }
@@ -205,6 +213,44 @@ pub async fn open_dialog<R: Runtime>(
     }
     let picked = dialog.blocking_pick_files().unwrap_or_default();
     Ok(picked_files(&mut lock(&state.scope), picked))
+}
+
+/// Whether any of these local images lies outside what the page may read, so it can offer to
+/// open their folder. A missing image inside it is not blocked.
+#[tauri::command]
+pub fn images_blocked(paths: Vec<String>, state: State<'_, AppState>) -> bool {
+    let scope = lock(&state.scope);
+    paths.iter().any(|p| {
+        let refused = scope.check_image(Path::new(p));
+        // Another type of file, or a folder that is not there, is not a matter of access.
+        refused.is_err()
+            && image::media_type(Path::new(p)).is_some()
+            && scope::resolve(Path::new(p)).is_some()
+    })
+}
+
+/// The folder picker for a document's blocked images, starting above the document's own folder.
+/// Like Open, it runs here, so only a folder the user picked is granted, and only until `tab`
+/// closes. `false` on a cancel.
+#[tauri::command]
+pub async fn image_folder_dialog<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, AppState>,
+    document: String,
+    tab: TabId,
+) -> Result<bool, IpcError> {
+    let mut dialog = app.dialog().file();
+    if let Some(window) = app.get_webview_window("main") {
+        dialog = dialog.set_parent(&window);
+    }
+    let own = Path::new(&document).parent();
+    if let Some(dir) = start_folder(own, app.path().home_dir().ok()) {
+        dialog = dialog.set_directory(dir);
+    }
+    let picked = dialog
+        .blocking_pick_folder()
+        .and_then(|p| p.into_path().ok());
+    Ok(picked.is_some_and(|dir| lock(&state.scope).allow_images(tab, &scope::host_path(&dir))))
 }
 
 /// File › Export. Like Open, the dialog runs here, so the frontend can write only where the
@@ -433,7 +479,11 @@ pub async fn read_document(
     state: State<'_, AppState>,
 ) -> Result<Document, IpcError> {
     // The scope lock covers only the check; the read itself runs without it.
-    let path = lock(&state.scope).load_in_tab(tab, load, Path::new(&path))?;
+    let path = {
+        let mut scope = lock(&state.scope);
+        readmit_recent(&mut scope, || state.config().recent_files, &path);
+        scope.load_in_tab(tab, load, Path::new(&path))?
+    };
     document::read_file(&path)
 }
 
@@ -473,20 +523,34 @@ pub fn unwatch(path: String, state: State<'_, AppState>) {
 
 #[tauri::command]
 pub fn get_config(state: State<'_, AppState>) -> Config {
-    if let Some(config) = lock(&state.session_config).clone() {
-        return config;
+    state.config()
+}
+
+/// Drops the recent files that were never opened. One already stored stays even when it does not
+/// resolve now: its drive may be unplugged or its network share not mounted.
+fn keep_recents(scope: &Scope, stored: &[String], recents: &mut Vec<String>) {
+    recents.retain(|p| stored.contains(p) || scope.is_opened(Path::new(p)));
+}
+
+/// Gives a stored recent file that did not resolve at launch the access it would have had, now
+/// that its folder is back.
+fn readmit_recent(scope: &mut Scope, stored: impl FnOnce() -> Vec<String>, path: &str) {
+    let refused = scope
+        .check_document(Path::new(path))
+        .is_err_and(|e| e.kind == ErrorKind::NotPermitted);
+    if refused && stored().iter().any(|p| p == path) {
+        scope.allow(Path::new(path));
     }
-    config::load(&state.config_path())
 }
 
 #[tauri::command]
 pub fn set_config(mut config: Config, state: State<'_, AppState>) -> Result<(), IpcError> {
     // Recent files grant read access at the next launch, so only opened files may be stored.
-    let scope = lock(&state.scope);
-    config
-        .recent_files
-        .retain(|p| scope.is_opened(Path::new(p)));
-    drop(scope);
+    keep_recents(
+        &lock(&state.scope),
+        &state.config().recent_files,
+        &mut config.recent_files,
+    );
     let config = config.normalized();
     if config::save_unless_newer(&state.config_path(), &config)? {
         *lock(&state.session_config) = None;
@@ -555,6 +619,32 @@ mod tests {
         clear_previews(&previews);
         assert!(!previews.join("doc.pdf").exists());
         assert!(c.join("other.dat").exists());
+    }
+
+    #[test]
+    fn test_set_config_keeps_stored_recents_that_do_not_resolve() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dunce::canonicalize(dir.path()).unwrap();
+        let away = dir.join("usb/a.md").display().to_string();
+        let never = dir.join("never.md").display().to_string();
+        fs::write(&never, "# n").unwrap();
+        let mut scope = Scope::default();
+
+        let stored = vec![away.clone()];
+        let mut recents = vec![away.clone(), never.clone()];
+        keep_recents(&scope, &stored, &mut recents);
+        assert_eq!(recents, stored);
+
+        // Still away: not found. Back again: readable, as if it had been there at launch.
+        let mut check = |path: &str| {
+            readmit_recent(&mut scope, || stored.clone(), path);
+            scope.check_document(Path::new(path))
+        };
+        assert_eq!(check(&away).unwrap_err().kind, ErrorKind::NotFound);
+        fs::create_dir(dir.join("usb")).unwrap();
+        fs::write(&away, "# a").unwrap();
+        assert!(check(&away).is_ok());
+        assert_eq!(check(&never).unwrap_err().kind, ErrorKind::NotPermitted);
     }
 
     #[test]

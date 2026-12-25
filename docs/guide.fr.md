@@ -52,6 +52,9 @@ revient en arrière, ce qui aide pour les tableaux larges.
 Quand le fichier change sur le disque, la page se recharge toute seule et garde votre position. Si le fichier est
 supprimé, la dernière version reste à l'écran avec une note en haut.
 
+Une page montre les images de son dossier et de ses sous-dossiers. Quand certaines sont ailleurs, une note en
+haut permet de choisir le dossier qui les contient ; ce choix vaut jusqu'à la fermeture de l'onglet.
+
 ### Imprimer et exporter
 
 | Pour | Appuyez sur | Vous obtenez |

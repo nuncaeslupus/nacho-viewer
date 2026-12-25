@@ -34,6 +34,8 @@ export const ko: Locale = {
     deleted: "이 파일이 삭제되었습니다. 마지막 버전을 표시합니다.",
     remoteBlocked: "이 문서의 원격 이미지를 불러오지 않았습니다.",
     remoteLoad: "이 문서의 원격 이미지 불러오기",
+    folderBlocked: "일부 이미지가 이 문서의 폴더 밖에 있어 불러오지 않았습니다.",
+    folderPick: "이미지가 있는 폴더 선택",
     httpBlocked:
       "이 문서의 일부 이미지가 차단되었습니다. https로 불러오지 못했고 http는 허용되지 않습니다.",
     imageBlockedTitle: (alt: string) =>

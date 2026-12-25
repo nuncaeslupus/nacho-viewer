@@ -52,6 +52,9 @@ la devuelve a su ancho, lo que ayuda con las tablas anchas.
 Cuando el archivo cambia en el disco, la página se recarga sola y conserva tu posición. Si el archivo se
 elimina, la última versión se queda en pantalla con una nota arriba.
 
+Una página muestra las imágenes de su carpeta y de las carpetas que hay dentro. Cuando alguna está en otro sitio, una
+nota arriba te deja elegir la carpeta que las contiene; la elección dura hasta que cierras la pestaña.
+
 ### Imprimir y exportar
 
 | Para | Pulsa | Obtienes |

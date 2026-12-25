@@ -32,6 +32,8 @@ export const en = {
     deleted: "This file was deleted. Showing the last version.",
     remoteBlocked: "Remote images in this document were not loaded.",
     remoteLoad: "Load remote images for this document",
+    folderBlocked: "Some images are outside this document's folder and were not loaded.",
+    folderPick: "Choose the folder that holds them",
     httpBlocked:
       "Some images in this document were blocked: loading them over https failed, and http is not allowed.",
     imageBlockedTitle: (alt: string) =>

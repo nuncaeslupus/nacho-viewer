@@ -43,6 +43,8 @@ Perbesar atau perkecil dengan <kbd>Ctrl</kbd>+<kbd>+</kbd> dan <kbd>Ctrl</kbd>+<
 
 Saat berkas berubah di disk, halaman dimuat ulang sendiri dan mempertahankan posisi Anda. Jika berkas dihapus, versi terakhir tetap tampil di layar dengan catatan di bagian atas.
 
+Halaman menampilkan gambar di foldernya sendiri dan subfoldernya. Jika ada gambar di tempat lain, catatan di bagian atas memungkinkan Anda memilih folder yang berisi gambar itu; pilihan ini berlaku sampai tab ditutup.
+
 ### Cetak dan ekspor
 
 | Untuk | Tekan | Hasilnya |

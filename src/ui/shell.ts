@@ -464,11 +464,25 @@ export class Shell {
       const anchor = reload ? scrollAnchor(tab.canvas, tab.sheet) : undefined;
       const remoteImages = this.config?.remoteImages === true || this.remoteDocs.has(doc.path);
       const { readSvg, imageUrl } = this.backend;
+      const localImages = new Set<string>();
       const { outline, settled } = await renderDocument(tab.sheet, doc.text, {
         current: live,
-        images: imagePolicy(doc.path, remoteImages, (path) => imageUrl(path)),
+        images: imagePolicy(
+          doc.path,
+          remoteImages,
+          (path) => imageUrl(path),
+          (path) => localImages.add(path),
+        ),
       });
       if (!live()) return;
+      if (localImages.size > 0) {
+        this.backend.imagesBlocked([...localImages]).then(
+          (blocked) => {
+            if (blocked && live()) this.folderNotice(tab, doc.path);
+          },
+          () => {},
+        );
+      }
       if (!remoteImages && tab.sheet.querySelector("img[data-remote-src]")) {
         this.remoteNotice(tab, doc.path);
       }
@@ -599,6 +613,30 @@ export class Shell {
     load.addEventListener("click", () => this.allowRemoteImages(path));
     notice.append(" ", load);
     tab.sheet.prepend(notice);
+  }
+
+  /** Tells the reader some local images lie outside the document's folder, and offers to open the
+   * folder that holds them. */
+  private folderNotice(tab: Tab, path: string): void {
+    const notice = h("p", "file-notice folder-notice", strings.fileNotices.folderBlocked);
+    const pick = h("button", "remote-load", strings.fileNotices.folderPick);
+    pick.addEventListener("click", () => void this.pickImageFolder(tab, path));
+    notice.append(" ", pick);
+    tab.sheet.prepend(notice);
+  }
+
+  private async pickImageFolder(tab: Tab, path: string): Promise<void> {
+    if (this.dialogOpen) return;
+    this.dialogOpen = true;
+    try {
+      if (!(await this.backend.imageFolderDialog(path, await tab.id))) return;
+    } catch {
+      this.show(strings.notices.openFailed);
+      return;
+    } finally {
+      this.dialogOpen = false;
+    }
+    if (this.tabs.includes(tab)) await this.load(tab, true);
   }
 
   /** Tells the reader an image served over plain http would not load even upgraded to https. */

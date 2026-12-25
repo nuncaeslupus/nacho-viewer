@@ -52,6 +52,9 @@ la torna a la seva amplada, cosa que ajuda amb les taules amples.
 Quan el fitxer canvia al disc, la pàgina es torna a carregar sola i conserva la teva posició. Si el fitxer
 s'elimina, l'última versió es queda a la pantalla amb una nota a dalt.
 
+Una pàgina mostra les imatges de la seva carpeta i de les carpetes que hi ha a dins. Quan n'hi ha en un altre lloc,
+una nota a dalt et deixa triar la carpeta que les conté; la tria dura fins que tanques la pestanya.
+
 ### Imprimir i exportar
 
 | Per a | Prem | Obtens |

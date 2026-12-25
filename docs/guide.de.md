@@ -52,6 +52,9 @@ wieder zurück, was bei breiten Tabellen hilft.
 Wenn sich die Datei auf der Festplatte ändert, lädt die Seite von selbst neu und behält deine Position. Wird die Datei
 gelöscht, bleibt die letzte Version mit einem Hinweis am oberen Rand auf dem Bildschirm.
 
+Eine Seite zeigt die Bilder aus ihrem eigenen Ordner und dessen Unterordnern. Liegen welche woanders, kannst du über einen
+Hinweis am oberen Rand den Ordner auswählen, der sie enthält; die Auswahl gilt, bis du den Tab schließt.
+
 ### Drucken und exportieren
 
 | Zweck | Drücke | Ergebnis |
