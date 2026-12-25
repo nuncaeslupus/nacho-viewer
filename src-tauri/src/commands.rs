@@ -103,6 +103,14 @@ impl AppState {
         lock(&self.launch).route(paths)
     }
 
+    /// The settings in force: this run's own, or those on disk.
+    fn config(&self) -> Config {
+        if let Some(config) = lock(&self.session_config).clone() {
+            return config;
+        }
+        config::load(&self.config_path())
+    }
+
     fn config_path(&self) -> PathBuf {
         self.config_dir.join("config.json")
     }
@@ -433,7 +441,11 @@ pub async fn read_document(
     state: State<'_, AppState>,
 ) -> Result<Document, IpcError> {
     // The scope lock covers only the check; the read itself runs without it.
-    let path = lock(&state.scope).load_in_tab(tab, load, Path::new(&path))?;
+    let path = {
+        let mut scope = lock(&state.scope);
+        readmit_recent(&mut scope, || state.config().recent_files, &path);
+        scope.load_in_tab(tab, load, Path::new(&path))?
+    };
     document::read_file(&path)
 }
 
@@ -473,20 +485,34 @@ pub fn unwatch(path: String, state: State<'_, AppState>) {
 
 #[tauri::command]
 pub fn get_config(state: State<'_, AppState>) -> Config {
-    if let Some(config) = lock(&state.session_config).clone() {
-        return config;
+    state.config()
+}
+
+/// Drops the recent files that were never opened. One already stored stays even when it does not
+/// resolve now: its drive may be unplugged or its network share not mounted.
+fn keep_recents(scope: &Scope, stored: &[String], recents: &mut Vec<String>) {
+    recents.retain(|p| stored.contains(p) || scope.is_opened(Path::new(p)));
+}
+
+/// Gives a stored recent file that did not resolve at launch the access it would have had, now
+/// that its folder is back.
+fn readmit_recent(scope: &mut Scope, stored: impl FnOnce() -> Vec<String>, path: &str) {
+    let refused = scope
+        .check_document(Path::new(path))
+        .is_err_and(|e| e.kind == ErrorKind::NotPermitted);
+    if refused && stored().iter().any(|p| p == path) {
+        scope.allow(Path::new(path));
     }
-    config::load(&state.config_path())
 }
 
 #[tauri::command]
 pub fn set_config(mut config: Config, state: State<'_, AppState>) -> Result<(), IpcError> {
     // Recent files grant read access at the next launch, so only opened files may be stored.
-    let scope = lock(&state.scope);
-    config
-        .recent_files
-        .retain(|p| scope.is_opened(Path::new(p)));
-    drop(scope);
+    keep_recents(
+        &lock(&state.scope),
+        &state.config().recent_files,
+        &mut config.recent_files,
+    );
     let config = config.normalized();
     if config::save_unless_newer(&state.config_path(), &config)? {
         *lock(&state.session_config) = None;
@@ -555,6 +581,32 @@ mod tests {
         clear_previews(&previews);
         assert!(!previews.join("doc.pdf").exists());
         assert!(c.join("other.dat").exists());
+    }
+
+    #[test]
+    fn test_set_config_keeps_stored_recents_that_do_not_resolve() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dunce::canonicalize(dir.path()).unwrap();
+        let away = dir.join("usb/a.md").display().to_string();
+        let never = dir.join("never.md").display().to_string();
+        fs::write(&never, "# n").unwrap();
+        let mut scope = Scope::default();
+
+        let stored = vec![away.clone()];
+        let mut recents = vec![away.clone(), never.clone()];
+        keep_recents(&scope, &stored, &mut recents);
+        assert_eq!(recents, stored);
+
+        // Still away: not found. Back again: readable, as if it had been there at launch.
+        let mut check = |path: &str| {
+            readmit_recent(&mut scope, || stored.clone(), path);
+            scope.check_document(Path::new(path))
+        };
+        assert_eq!(check(&away).unwrap_err().kind, ErrorKind::NotFound);
+        fs::create_dir(dir.join("usb")).unwrap();
+        fs::write(&away, "# a").unwrap();
+        assert!(check(&away).is_ok());
+        assert_eq!(check(&never).unwrap_err().kind, ErrorKind::NotPermitted);
     }
 
     #[test]
