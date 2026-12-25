@@ -2,7 +2,7 @@ use crate::error::IpcError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 pub const VERSION: u64 = 1;
@@ -73,7 +73,7 @@ pub fn config_dir() -> Option<PathBuf> {
 }
 
 /// `new`, after carrying the old folder over. While that has failed, the old folder: its
-/// settings still apply, rather than defaults that would turn remote images back on.
+/// settings still apply, rather than the defaults.
 fn settings_dir(old: &Path, new: &Path) -> PathBuf {
     carry_over(old, new);
     if new.exists() || !old.is_dir() {
@@ -90,7 +90,7 @@ const OLD_DIR: &str = "glossmark";
 /// only while `new` does not exist. The old folder is left as it was. The files go to a staging
 /// folder that becomes `new` only once every copy succeeded, so a failed copy (a full disk) is
 /// retried next time instead of leaving a half-made folder whose defaults would undo the user's
-/// settings, such as turning remote images back on.
+/// settings.
 fn carry_over(old: &Path, new: &Path) {
     if new.exists() || !old.is_dir() {
         return;
@@ -108,7 +108,8 @@ fn carry_over(old: &Path, new: &Path) {
 }
 
 /// Reads the config. A missing or unreadable file gives the defaults and is left alone; a file
-/// that does not parse, or has no known version, is moved aside to a fresh backup first. A newer
+/// that is not JSON, or has no known version, is moved aside to a fresh backup first; a single
+/// value that cannot be read costs only its own setting. A newer
 /// version (an older build run once) keeps the settings this build knows and ignores the rest;
 /// it is copied to `config.json.v<N>.bak` first, since saving from this build drops what it
 /// cannot read.
@@ -179,13 +180,8 @@ fn parse(text: &str) -> Option<Config> {
     if version < VERSION {
         return None;
     }
-    if version == VERSION {
-        return serde_json::from_value::<Config>(value)
-            .ok()
-            .map(Config::normalized);
-    }
-    // Newer: take each field this build knows on its own, so one value it cannot read (a new
-    // theme, say) costs only that setting.
+    // Each field this build knows is taken on its own, so one value it cannot read (a typo, or a
+    // newer version's theme) costs only that setting.
     let mut merged = serde_json::to_value(Config::default()).ok()?;
     for (key, field) in value.as_object()? {
         if merged.get(key).is_none() {
@@ -209,7 +205,13 @@ pub fn save(path: &Path, config: &Config) -> Result<(), IpcError> {
     }
     let tmp = path.with_extension("json.tmp");
     let text = serde_json::to_string_pretty(config).expect("config serialises");
-    fs::write(&tmp, text).map_err(io_err)?;
+    // On disk before the rename, so a crash leaves the old file or the new one, never an empty one.
+    fs::File::create(&tmp)
+        .and_then(|mut file| {
+            file.write_all(text.as_bytes())?;
+            file.sync_all()
+        })
+        .map_err(io_err)?;
     fs::rename(&tmp, path).map_err(io_err)
 }
 
@@ -255,6 +257,21 @@ mod tests {
         {
             assert_eq!(fs::read_to_string(dir.path().join(bak)).unwrap(), text);
         }
+    }
+
+    #[test]
+    fn test_one_bad_value_costs_only_that_setting() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.json");
+        let text = r#"{"version": 1, "theme": "sepia", "defaultZoom": 150, "recentFiles": ["/r/a.md"], "language": 3}"#;
+        fs::write(&path, text).unwrap();
+        let config = load(&path);
+        assert_eq!(config.theme, Theme::System);
+        assert_eq!(config.language, "auto");
+        assert_eq!(config.default_zoom, 150);
+        assert_eq!(config.recent_files, ["/r/a.md"]);
+        assert_eq!(fs::read_to_string(&path).unwrap(), text);
+        assert!(!dir.path().join("config.json.bak").exists());
     }
 
     #[test]
