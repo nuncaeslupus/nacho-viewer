@@ -9,6 +9,7 @@ mod export;
 mod external;
 mod help;
 mod image;
+mod navigation;
 #[cfg(target_os = "linux")]
 mod pdf_links;
 mod reveal;
@@ -35,6 +36,7 @@ fn main() {
         ))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(navigation::guard())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .on_page_load(|webview, payload| {
             if payload.event() == PageLoadEvent::Started {

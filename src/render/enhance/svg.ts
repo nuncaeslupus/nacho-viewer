@@ -5,9 +5,11 @@ const FRAGMENT_URL = /url\(\s*(['"]?)\s*#/gi;
 // Anything that could still fetch once fragment references are prefixed: `url(` to a file,
 // `image-set(`, or CSS escapes hiding either.
 const EXTERNAL_CSS = /url\(\s*['"]?\s*[^\s'"#]|image-set\(|\\/i;
-// Declarations that move an element out of the image's own box: an inlined SVG lives in the
-// app's DOM, so `position: fixed` plus a z-index would cover the window chrome.
-const ESCAPING = /^(?:position|z-index|top|left|right|bottom|inset(?:-.*)?|float)$/i;
+// The properties that paint an SVG. An inlined SVG lives in the app's DOM, so every other one
+// (layout, positioning, stacking) is dropped. The names are longhands: that is what the CSS
+// object model lists. Custom properties only carry values to these.
+const PAINTING =
+  /^(?:--.+|(?:fill|stroke|stop|flood|font|marker|mask|clip|text|transform|overflow)(?:-.+)?|color(?:-.+)?|lighting-color|background-color|opacity|display|visibility|filter|cursor|paint-order|vector-effect|(?:shape|image)-rendering|mix-blend-mode|isolation|(?:dominant|alignment|baseline)-(?:baseline|shift)|direction|unicode-bidi|writing-mode|white-space(?:-.+)?|(?:letter|word)-spacing|line-height|(?:min-|max-)?(?:width|height)|c?[xy]|r[xy]?|d)$/;
 const ID_LISTS = ["aria-labelledby", "aria-describedby"];
 
 const purify = DOMPurify(window);
@@ -43,12 +45,17 @@ purify.addHook("afterSanitizeAttributes", (node) => {
   }
 });
 
-/** `style` without the declarations that position the element or reach outside the image. */
+/** The declarations of `style` that paint, as the CSS parser reads them. `!important` goes too:
+ * it would win over the stylesheet's lock on inlined SVGs (`enhance.css`). */
 function safeStyle(style: string): string {
-  return style
-    .split(";")
-    .filter((decl) => !ESCAPING.test(decl.split(":")[0].trim()))
-    .join(";");
+  const { style: parsed } = document.createElement("span");
+  parsed.cssText = style;
+  return Array.from(parsed)
+    .filter((name) => PAINTING.test(name))
+    .map((name) => [name, parsed.getPropertyValue(name)])
+    .filter(([, value]) => value !== "")
+    .map((declaration) => declaration.join(": "))
+    .join("; ");
 }
 
 /**
@@ -92,6 +99,7 @@ export async function inlineSvgs(
         return;
       }
       svg.setAttribute("role", "img");
+      svg.setAttribute("data-inlined", "");
       if (img.alt) svg.setAttribute("aria-label", img.alt);
       for (const size of ["width", "height"]) {
         const value = img.getAttribute(size);

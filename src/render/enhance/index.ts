@@ -1,6 +1,7 @@
 import { Anchors, type Heading } from "./anchors";
 import "./enhance.css";
 import { highlightCode } from "./highlight";
+import type { ImagePolicy } from "./images";
 import { renderMath } from "./math";
 import { renderMermaid } from "./mermaid";
 
@@ -15,12 +16,12 @@ export interface Enhanced {
 }
 
 /** Run the enhancers on sanitised HTML just inserted at `root`. Mermaid last, as it loads
- * lazily. */
-export function enhance(root: HTMLElement): Enhanced {
+ * lazily; `images` is the document's image policy. */
+export function enhance(root: HTMLElement, images?: ImagePolicy): Enhanced {
   const anchors = new Anchors();
   enhancePart(root, anchors);
   anchors.link(root);
-  return { outline: anchors.outline, ready: renderMermaid(root) };
+  return { outline: anchors.outline, ready: renderMermaid(root, images) };
 }
 
 /** The enhancers that work on one piece of a document, before it is inserted. Anchors come

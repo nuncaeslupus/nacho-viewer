@@ -131,9 +131,14 @@ function candidates(srcset: string): string[] {
     .filter(Boolean);
 }
 
+/** Whether `blockRemoteImages` has narrowed this page's CSP. */
+export function remoteImagesBlocked(doc: Document = document): boolean {
+  return doc.querySelector('meta[data-remote-images="off"]') !== null;
+}
+
 /** Narrows the page's CSP so no image can load from outside the app, whatever the markup. */
 export function blockRemoteImages(doc: Document = document): void {
-  if (doc.querySelector('meta[data-remote-images="off"]')) return;
+  if (remoteImagesBlocked(doc)) return;
   // Policies intersect, so this meta can only tighten the one from `tauri.conf.json`. It cannot
   // be lifted again: turning the setting back on reloads the window (`Shell.setRemoteImages`).
   const meta = doc.createElement("meta");
