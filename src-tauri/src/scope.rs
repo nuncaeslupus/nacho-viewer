@@ -298,20 +298,21 @@ mod tests {
             let mut rng = Rng(seed);
             let mut scope = Scope::default();
             let mut registry = crate::watch::Registry::default();
-            // The model: each open tab, its newest load and the folder it should grant.
-            let mut tabs: Vec<(TabId, u64, Option<usize>)> = Vec::new();
+            // The model: each open tab, its newest load, the folder it should grant and the ones
+            // picked for its images.
+            let mut tabs: Vec<(TabId, u64, Option<usize>, Vec<usize>)> = Vec::new();
             for step in 0..60 {
                 let f = rng.below(folders.len());
                 let doc = folders[f].join(["a.md", "b.md"][rng.below(2)]);
                 let pick = (!tabs.is_empty()).then(|| rng.below(tabs.len().max(1)));
-                match (rng.below(9), pick) {
+                match (rng.below(10), pick) {
                     // Opened by the user, with no tab yet, or never one.
                     (0, _) => assert!(scope.allow(&doc).is_some()),
                     (1, _) => assert!(scope.allow(&folders[f].join("data.txt")).is_none()),
-                    (2, _) => tabs.push((scope.open_tab(), 0, None)),
+                    (2, _) => tabs.push((scope.open_tab(), 0, None, Vec::new())),
                     (3 | 4, Some(t)) => {
                         scope.allow(&doc);
-                        let (id, load, folder) = &mut tabs[t];
+                        let (id, load, folder, _) = &mut tabs[t];
                         *load += 1;
                         scope.load_in_tab(*id, *load, &doc).unwrap();
                         *folder = Some(f);
@@ -321,7 +322,7 @@ mod tests {
                         let _ = scope.load_in_tab(tabs[t].0, tabs[t].1 - 1, &doc);
                     }
                     (6, Some(t)) => {
-                        let (id, load, folder) = &mut tabs[t];
+                        let (id, load, folder, _) = &mut tabs[t];
                         *load += 1;
                         assert!(scope.load_in_tab(*id, *load, &outside).is_err());
                         *folder = None;
@@ -332,17 +333,24 @@ mod tests {
                         registry.remove(&doc);
                     }
                     (8, Some(t)) => {
-                        let (id, load, _) = tabs.swap_remove(t);
+                        let (id, load, ..) = tabs.swap_remove(t);
                         scope.close_tab(id);
                         // Its read was still in flight.
                         assert!(scope.load_in_tab(id, load + 1, &doc).is_err());
+                        assert!(!scope.allow_images(id, &folders[f]));
+                    }
+                    (9, Some(t)) => {
+                        assert!(scope.allow_images(tabs[t].0, &folders[f]));
+                        tabs[t].3.push(f);
                     }
                     _ => {}
                 }
                 for (i, folder) in folders.iter().enumerate() {
                     assert_eq!(
                         scope.check_image(&folder.join("pic.png")).is_ok(),
-                        tabs.iter().any(|(_, _, granted)| *granted == Some(i)),
+                        tabs.iter()
+                            .any(|(_, _, granted, picked)| *granted == Some(i)
+                                || picked.contains(&i)),
                         "seed {seed}, step {step}, folder {i}: {tabs:?}"
                     );
                 }
