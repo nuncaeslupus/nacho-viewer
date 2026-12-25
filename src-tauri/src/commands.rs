@@ -15,7 +15,7 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use tauri::http::Response;
-use tauri::{AppHandle, Emitter, Manager, Runtime, State};
+use tauri::{AppHandle, Emitter, Manager, Runtime, State, WebviewWindow};
 use tauri_plugin_dialog::{DialogExt, FilePath, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
@@ -271,7 +271,18 @@ pub async fn export_pdf<R: Runtime>(
     let window = app
         .get_webview_window("main")
         .ok_or_else(|| IpcError::new(ErrorKind::Io, "no window to export"))?;
-    export::print_to_pdf(&window, &path, &marks)
+    print_to_pdf(window, path, marks).await
+}
+
+/// `export::print_to_pdf` off the async workers, since it waits for the webview.
+async fn print_to_pdf<R: Runtime>(
+    window: WebviewWindow<R>,
+    path: PathBuf,
+    marks: Vec<export::Mark>,
+) -> Result<(), IpcError> {
+    tauri::async_runtime::spawn_blocking(move || export::print_to_pdf(&window, &path, &marks))
+        .await
+        .map_err(|e| IpcError::new(ErrorKind::Io, e.to_string()))?
 }
 
 /// The print dialog's Preview: the same PDF as Export, in the app's cache folder, opened in the
@@ -295,7 +306,7 @@ pub async fn preview_pdf<R: Runtime>(
     let window = app
         .get_webview_window("main")
         .ok_or_else(|| io("no window to preview".into()))?;
-    export::print_to_pdf(&window, &path, &marks)?;
+    print_to_pdf(window, path.clone(), marks).await?;
     app.opener()
         .open_path(path.to_string_lossy(), None::<&str>)
         .map_err(|e| io(e.to_string()))

@@ -44,6 +44,13 @@ pub fn request_path(uri_path: &str) -> PathBuf {
     )
 }
 
+/// The answer while the app's state is not there yet: every request gets one.
+pub fn unavailable() -> Response<Vec<u8>> {
+    let mut response = Response::new(Vec::new());
+    *response.status_mut() = StatusCode::SERVICE_UNAVAILABLE;
+    response
+}
+
 /// Checks the request against `scope` (under its lock), then reads the file without it.
 pub fn respond(
     scope: impl FnOnce(&Path) -> Result<PathBuf, IpcError>,

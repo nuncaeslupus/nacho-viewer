@@ -5,6 +5,8 @@ import { h } from "./dom";
 export class Modal {
   /** The overlay while open. */
   current: HTMLElement | null = null;
+  /** What sits behind the overlay: inert while it is open, so Tab stays in the dialog. */
+  private behind: Element[] = [];
 
   constructor(
     private readonly root: HTMLElement,
@@ -26,6 +28,8 @@ export class Modal {
       { passive: true },
     );
     overlay.append(panel);
+    this.behind = [...this.root.children].filter((el) => !el.hasAttribute("inert"));
+    for (const el of this.behind) el.setAttribute("inert", "");
     this.root.append(overlay);
     this.current = overlay;
     focus.focus();
@@ -34,6 +38,8 @@ export class Modal {
   close(): void {
     this.current?.remove();
     this.current = null;
+    for (const el of this.behind) el.removeAttribute("inert");
+    this.behind = [];
   }
 }
 

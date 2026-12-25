@@ -59,6 +59,11 @@ impl Registry {
     }
 }
 
+/// Drops the stamps of files no longer watched, so the map does not grow with every file opened.
+fn forget_unwatched<T>(reported: &mut HashMap<PathBuf, T>, registry: &Registry) {
+    reported.retain(|path, _| registry.contains(path));
+}
+
 /// A watcher whose events, debounced, become one `emit` per changed file in `registry`. Other
 /// files in a watched folder are ignored, and so are events that leave a file's mtime and size as
 /// last reported: inotify reports opens and reads, so a reload's own read would trigger the next
@@ -74,6 +79,7 @@ pub fn debouncer(
         let Ok(events) = res else { return };
         let paths: BTreeSet<PathBuf> = {
             let registry = registry.lock().unwrap_or_else(|e| e.into_inner());
+            forget_unwatched(&mut reported, &registry);
             match events {
                 DebouncedEventBatch::Events(events) => events
                     .into_iter()
@@ -106,6 +112,18 @@ mod tests {
 
     /// Budget for the core's share of `live_reload_ms <= 500`: from the write to the event.
     const CORE_BUDGET: Duration = Duration::from_millis(350);
+
+    #[test]
+    fn test_unwatched_files_are_forgotten() {
+        let (kept, closed) = (Path::new("/n/a.md"), Path::new("/n/b.md"));
+        let mut registry = Registry::default();
+        registry.add(kept);
+        registry.add(closed);
+        let mut reported = HashMap::from([(kept.to_path_buf(), 1), (closed.to_path_buf(), 2)]);
+        registry.remove(closed);
+        forget_unwatched(&mut reported, &registry);
+        assert_eq!(reported, HashMap::from([(kept.to_path_buf(), 1)]));
+    }
 
     #[test]
     fn test_save_by_rename_and_delete_emit_document_changed() {
