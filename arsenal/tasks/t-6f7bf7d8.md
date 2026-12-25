@@ -26,12 +26,12 @@ Recommended: 3, or 1 with 3 as fallback. The image notice is worth having in eve
 Gate: `owner decision recorded` passes.
 
 ```bash
-grep -q 'D-.*images above' status/specification.md
+grep -Eq 'D-[0-9]+.*images above.*agreed' status/specification.md
 ```
 
 ## Tests
 
-The chosen option is recorded as a decision in `status/specification.md`; the implementation task that follows carries its own tests.
+The chosen option is recorded as an agreed decision (the row holds the word `agreed`) in `status/specification.md`; the implementation task that follows carries its own tests.
 
 ## Location
 

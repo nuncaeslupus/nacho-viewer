@@ -17,7 +17,7 @@ Fix: read the declarations through the CSS object model (set the text on a detac
 Gate: `test_svg_style_is_filtered_as_parsed` passes.
 
 ```bash
-npx vitest run src/render/enhance/svg.test.ts -t test_svg_style_is_filtered_as_parsed
+npx vitest run src/render/enhance/svg.test.ts -t test_svg_style_is_filtered_as_parsed --reporter=verbose | grep -E '✓.*test_svg_style_is_filtered_as_parsed'
 ```
 
 ## Tests

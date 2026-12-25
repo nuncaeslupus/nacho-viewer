@@ -19,7 +19,7 @@ Fix: do not give the update item a `data-action` that is not an `ActionId` (or m
 Gate: `test_refresh_survives_update_offer` passes.
 
 ```bash
-npx vitest run src/ui/shell.test.ts -t test_refresh_survives_update_offer
+npx vitest run src/ui/shell.test.ts -t test_refresh_survives_update_offer --reporter=verbose | grep -E '✓.*test_refresh_survives_update_offer'
 ```
 
 ## Tests

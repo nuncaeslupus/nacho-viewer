@@ -17,7 +17,7 @@ Fix: run the waits in `spawn_blocking`, use `recv_timeout` (a generous limit, a 
 Gate: `test_export_wait_times_out` passes.
 
 ```bash
-cd src-tauri && cargo test export_wait_times_out
+cd src-tauri && cargo test export_wait_times_out 2>&1 | grep -E 'test .*export_wait_times_out.* ok'
 ```
 
 ## Tests
