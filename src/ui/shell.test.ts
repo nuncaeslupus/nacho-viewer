@@ -822,7 +822,7 @@ describe("update item", () => {
     const { root, state } = await open({ "/n/a.md": "# A" }, ["/n/a.md"]);
     // The check runs once the window is drawn (D-31), and finds nothing yet.
     expect(state.updateChecks).toBe(1);
-    const item = () => root.querySelector<HTMLElement>('.menu [data-action="update"]');
+    const item = () => root.querySelector<HTMLElement>(".menu .menu-update");
     expect(item()).toBeNull();
     const more = () => root.querySelector<HTMLElement>(".menu-button");
     expect(more()?.dataset.update).toBeUndefined();
@@ -843,7 +843,15 @@ describe("update item", () => {
     expect(notice(root)).toBe(strings.notices.updateFailed);
     // A second event updates the item rather than adding one.
     state.emitUpdateAvailable({ version: "0.1.2" });
-    expect(root.querySelectorAll('.menu [data-action="update"]')).toHaveLength(1);
+    expect(root.querySelectorAll(".menu .menu-update")).toHaveLength(1);
     expect(item()?.textContent).toBe(strings.restartToUpdate("0.1.2"));
+  });
+
+  it("test_refresh_survives_update_offer", async () => {
+    const { root, state } = await open({ "/n/a.md": "# A" }, ["/n/a.md"]);
+    state.emitUpdateAvailable({ version: "0.1.1" });
+    click(root.querySelector('.menu [data-action="zoomIn"]'));
+    const view = root.querySelector<HTMLElement>(".view");
+    expect(view?.style.getPropertyValue("--zoom")).toBe("1.1");
   });
 });
