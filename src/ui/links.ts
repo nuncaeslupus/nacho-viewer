@@ -128,15 +128,15 @@ const MAX_MARKS = 0x10000;
 /**
  * WebKitGTK prints no links, so the backend finds these marks in the PDF and links them there:
  * each link and target gets a background too faint to see, with its index as the colour.
- * Past `MAX_MARKS` the rest stay unlinked. `clear` takes the backgrounds off again.
+ * Past `limit` marks the rest stay unlinked. `clear` takes the backgrounds off again.
  */
-export function markForPdf(sheet: Element): { marks: PdfMark[]; clear(): void } {
+export function markForPdf(sheet: Element, limit = MAX_MARKS): { marks: PdfMark[]; clear(): void } {
   const marks: PdfMark[] = [];
   const index = new Map<HTMLElement, number>();
   const markOf = (el: HTMLElement) => {
     const known = index.get(el);
     if (known !== undefined) return known;
-    if (marks.length >= MAX_MARKS) return undefined;
+    if (marks.length >= limit) return undefined;
     const i = marks.push({}) - 1;
     index.set(el, i);
     el.style.backgroundColor = `rgb(1 ${i >> 8} ${i & 255} / 0.004)`;

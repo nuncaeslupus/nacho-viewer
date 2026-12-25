@@ -327,13 +327,14 @@ describe("markForPdf", () => {
     expect(el.querySelector("h2")?.style.backgroundColor).toBe("rgba(1, 0, 2, 0.004)");
   });
 
-  it("test_marks_stop_where_the_colour_runs_out", () => {
-    const el = sheet('<a href="https://a.example" data-external>x</a>'.repeat(0x10001));
-    const { marks } = markForPdf(el);
-    expect(marks).toHaveLength(0x10000);
-    const links = el.querySelectorAll("a");
-    expect(links[0xffff].style.backgroundColor).toBe("rgba(1, 255, 255, 0.004)");
-    expect(links[0x10000].style.backgroundColor).toBe("");
+  it("test_marks_stop_at_the_limit", () => {
+    const out = '<a href="https://a.example" data-external>x</a>';
+    const el = sheet(`${out}<a href="#t">in</a>${out}<h2 id="t">T</h2>`);
+    const { marks } = markForPdf(el, 2);
+    // The link's target no longer fits, so the link goes nowhere rather than to a wrong place.
+    expect(marks).toEqual([{ uri: "https://a.example" }, {}]);
+    const last = el.querySelectorAll("a")[2];
+    expect(last.style.backgroundColor).toBe("");
   });
 
   it("test_marks_share_one_for_a_link_that_is_also_a_target", () => {
