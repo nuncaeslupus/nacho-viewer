@@ -102,7 +102,7 @@ mod tests {
         fs::write(notes.join("id_rsa"), "key").unwrap();
         fs::write(secret.join("x.png"), "png").unwrap();
         let mut scope = Scope::default();
-        scope.allow(&notes.join("readme.md")).unwrap();
+        crate::scope::open(&mut scope, &notes.join("readme.md"));
 
         let get = |path: &Path| {
             let uri = format!(

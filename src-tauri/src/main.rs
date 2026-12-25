@@ -18,6 +18,7 @@ mod updater;
 mod watch;
 
 use commands::AppState;
+use tauri::webview::PageLoadEvent;
 use tauri::{DragDropEvent, Emitter, Manager, WindowEvent};
 
 fn main() {
@@ -37,6 +38,13 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(navigation::guard())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .on_page_load(|webview, payload| {
+            if payload.event() == PageLoadEvent::Started {
+                if let Some(state) = webview.try_state::<AppState>() {
+                    state.page_loaded();
+                }
+            }
+        })
         .setup(|app| {
             if let Ok(cache) = app.path().app_cache_dir() {
                 commands::clear_previews(&commands::preview_dir(&cache));
@@ -77,6 +85,8 @@ fn main() {
             commands::export_pdf,
             commands::preview_pdf,
             commands::print_document,
+            commands::open_tab,
+            commands::close_tab,
             commands::read_document,
             commands::read_svg,
             commands::watch,
