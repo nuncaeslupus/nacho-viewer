@@ -89,6 +89,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: |
           if ! gh api repos/microsoft/winget-pkgs/contents/manifests/n/nuncaeslupus/NachoViewer --silent; then
             echo "::notice::nuncaeslupus.NachoViewer is not in winget-pkgs yet; submit it with komac new first"
@@ -98,7 +99,24 @@ jobs:
           sudo apt-get install -y ./komac_2.17.1-1_amd64.deb
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
           urls=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name | select(test("(\\.msi|-setup\\.exe)$"))' | sed "s|^|$base/|")
-          GITHUB_TOKEN="$WINGET_TOKEN" komac update nuncaeslupus.NachoViewer --version "${TAG#v}" --urls $urls --submit
+          # --dry-run and `komac submit` skip Komac's own check for an earlier PR.
+          pr=$(gh api -X GET search/issues -f per_page=100 \
+            -f q="repo:microsoft/winget-pkgs is:pr in:title nuncaeslupus.NachoViewer ${TAG#v}" |
+            jq -r --arg v "${TAG#v}" '[.items[] | select(.title | split(" ") | index("nuncaeslupus.NachoViewer") and index($v))][0].html_url // empty')
+          if [ -n "$pr" ]; then
+            echo "::notice::${TAG#v} already has a pull request: $pr"
+            exit 0
+          fi
+          export GITHUB_TOKEN="$WINGET_TOKEN" NO_COLOR=1
+          # Komac takes the notes link from the Release only when it can read the notes too.
+          komac update nuncaeslupus.NachoViewer --version "${TAG#v}" --urls $urls \
+            --release-notes-url "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" --dry-run >komac.txt
+          bash scripts/winget_manifests.sh manifests <komac.txt
+          cat manifests/*.yaml
+          # `komac submit` also exits 0 when it submits nothing.
+          komac submit --yes manifests | tee submit.txt
+          grep -q 'created microsoft/winget-pkgs#' submit.txt
+        shell: bash # with pipefail
         env:
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
 

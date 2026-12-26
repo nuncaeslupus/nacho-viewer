@@ -1,8 +1,10 @@
 # winget
 
 `channels.yml`'s `winget` job adds each new version to `nuncaeslupus.NachoViewer` in
-[microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) with `komac update`. Komac can
-only add a version to a package that exists, so the first submission is made by hand, once.
+[microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) with Komac. It
+runs `komac update --dry-run`, drops the `DisplayVersion` that only repeats the version
+(`scripts/winget_manifests.sh`), then sends the result with `komac submit`. Komac can only update a
+package that exists, so the first submission is made by hand, once.
 
 1. Install [Komac](https://github.com/russellbanks/Komac) (`winget install komac`, or a release
    binary) and give it a classic token with `public_repo` scope: `komac token update`.
