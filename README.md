@@ -1,5 +1,11 @@
 # Nacho Viewer
 
+**A free, open-source Markdown viewer for Linux, Windows and macOS that makes `.md` files read like a well-typeset document.**
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/hero.png" width="100%" alt="Nacho Viewer: the tortilla-chip logo and wordmark, the tagline Markdown, beautifully printed, the app open on a typeset document in light and dark, and what it renders: Markdown, math and diagrams, code">
+</p>
+
 [![CI](https://github.com/nuncaeslupus/nacho-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/nuncaeslupus/nacho-viewer/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nuncaeslupus/nacho-viewer/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/nacho-viewer)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18047/badge)](https://www.bestpractices.dev/projects/18047)
@@ -8,20 +14,13 @@
 [![Release](https://img.shields.io/github/v/release/nuncaeslupus/nacho-viewer?include_prereleases&sort=semver)](https://github.com/nuncaeslupus/nacho-viewer/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-nuncaeslupus.github.io-d9822b)](https://nuncaeslupus.github.io/nacho-viewer/)
-
 <!-- claude-arsenal:attribution: added by claude-arsenal's /init. Delete this block to drop it (it is not put back), or set `attribution = false` in the arsenal config.toml. -->
 [![Built with claude-arsenal](https://img.shields.io/badge/built%20with-claude--arsenal-d97756)](https://github.com/nuncaeslupus/claude-arsenal)
 <!-- /claude-arsenal:attribution -->
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/hero.png" width="100%" alt="Nacho Viewer: the tortilla-chip logo and wordmark, the tagline Markdown, beautifully printed, the app open on a typeset document in light and dark, and what it renders: Markdown, math and diagrams, code">
-</p>
-
-**Markdown, beautifully printed.** A free, open-source Markdown viewer and reader for Linux, Windows and macOS
-that makes `.md` files read like a well-typeset document instead of plain text. It stays a viewer,
-not an editor.
-
 <p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/demo/demo.gif" alt="Promo video: raw Markdown is hard to read; the same file opens in Nacho Viewer as a clean page, at full width, in light and dark, with an outline and printing" width="820"></p>
+
+Markdown, beautifully printed, instead of plain text. It stays a viewer, not an editor.
 
 > Status: building v1. The specification is [`status/specification.md`](status/specification.md) and
 > the task plan [`status/plan.md`](status/plan.md). `make dev` runs the app; `make lint test` is the gate.
