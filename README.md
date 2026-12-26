@@ -1,6 +1,6 @@
 # Nacho Viewer
 
-**A free, open-source Markdown viewer for Linux, Windows and macOS that makes `.md` files read like a well-typeset document.**
+**A free, open-source Markdown viewer for Linux, Windows and macOS that makes `.md` files read like a well-typeset document instead of plain text.**
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/main/docs/hero.png" width="100%" alt="Nacho Viewer: the tortilla-chip logo and wordmark, the tagline Markdown, beautifully printed, the app open on a typeset document in light and dark, and what it renders: Markdown, math and diagrams, code">
@@ -20,7 +20,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/nacho-viewer/demo/demo.gif" alt="Promo video: raw Markdown is hard to read; the same file opens in Nacho Viewer as a clean page, at full width, in light and dark, with an outline and printing" width="820"></p>
 
-Markdown, beautifully printed, instead of plain text. It stays a viewer, not an editor.
+Markdown, beautifully printed. It stays a viewer, not an editor.
 
 > Status: building v1. The specification is [`status/specification.md`](status/specification.md) and
 > the task plan [`status/plan.md`](status/plan.md). `make dev` runs the app; `make lint test` is the gate.
