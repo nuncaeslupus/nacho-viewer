@@ -48,17 +48,17 @@ Description: A Markdown viewer that reads like a well-typeset document
 
 Package: nacho-viewer
 Architecture: amd64
-Version: 0.1.8
+Version: 0.1.13
 Priority: optional
 Maintainer: nuncaeslupus
-Installed-Size: 28223
+Installed-Size: 29325
 Depends: libwebkit2gtk-4.1-0, libgtk-3-0
-Filename: pool/nacho-viewer_0.1.8_amd64.deb
-Size: 12048840
-MD5sum: 1a8ca143471eccb903d976793bb52075
-SHA1: d7bde159f7d545d3af5cb1509ed7bd0558e8fc07
-SHA256: 745e2a8cd6087212b82ca501106612dd363be0e0ac42aef8ad733bdeb5d3fff5
-SHA512: 7325665a2c02e95d531271144a45254b3bcb165ff99a96ee5347efcf37af1ea90052bf36f697657fbc0b2aba91fa9749d1ab33fb4543e1b6665161306d1bd0e9
+Filename: pool/nacho-viewer_0.1.13_amd64.deb
+Size: 12394106
+MD5sum: a166ec0bc2c5365c4eb8c76baf11e6ff
+SHA1: a99fb206e0ad3f13f5c859cfad29fe2f7c3e7150
+SHA256: bdb03e4966c6bd00870f55533da081def0396690da9effb4ed83bb3d2e0ea565
+SHA512: 55911f2abd4917f63e0dfc1d6d631c8919ceddb40bd4ac28fc0c60aa27da8c2162c3e54337f2a03b82f294c1429c733e449a3540b16dd85f6271f5879daaeba2
 Description: A Markdown viewer that reads like a well-typeset document
  (none)
 
