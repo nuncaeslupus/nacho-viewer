@@ -3,6 +3,11 @@
 Notable changes per release. The full list is on
 [GitHub Releases](https://github.com/nuncaeslupus/nacho-viewer/releases).
 
+## 0.1.13 — 2026-12-31
+
+- Snap: remote images load when "Load remote images" is on.
+- Security: dependency update for RUSTSEC-2026-0724 (zbus).
+
 ## 0.1.12 — 2026-12-25
 
 - The window keeps refreshing (zoom, theme, outline) after an update is offered.
