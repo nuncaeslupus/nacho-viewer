@@ -28,7 +28,9 @@ apps:
     command: usr/bin/nacho-viewer
     desktop: usr/share/applications/nacho-viewer.desktop
     extensions: [gnome]
-    plugs: [home, removable-media, network]
+    # network-status: GLib asks the desktop portal for the proxy before each request, and the
+    # portal refuses a snap without this plug, so no remote image loads.
+    plugs: [home, removable-media, network, network-status]
 
 parts:
   nacho-viewer:
