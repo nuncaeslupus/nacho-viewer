@@ -162,6 +162,7 @@ scenes:
         - { id: gh-bg, type: shape, kind: rect, radius: 24, fill: panel, stroke: accent, stroke-width: 2, at: [326, 280, 284, 48] }
         - { id: gh, type: text, font: heading, size: 22, weight: 700, text: "GitHub Releases", align: center, at: [326, 289, 284, 32] }
         - { id: url, type: text, text: github.com/nuncaeslupus/nacho-viewer, size: 20, align: center, at: [50, 358, 700, 30] }
+        - { id: made, type: text, text: "Video made with reelspec", size: 14, weight: 600, color: dim, align: right, at: [544, 420, 240, 20] }
       timeline:
         - { at: 0.1, target: logo, action: fade-in, dur: 0.4 }
         - { at: 0.1, target: name, action: fade-in, dur: 0.4 }
@@ -177,3 +178,4 @@ scenes:
         - { at: 1.8, target: gh-bg, action: fade-in, dur: 0.3 }
         - { at: 1.8, target: gh, action: fade-in, dur: 0.3 }
         - { at: 2.2, target: url, action: fade-in, dur: 0.4 }
+        - { at: 2.2, target: made, action: fade-in, dur: 0.4 }
